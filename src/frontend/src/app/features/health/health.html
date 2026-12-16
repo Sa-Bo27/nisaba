@@ -1,0 +1,155 @@
+<header class="page-header">
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'health.title' | t }}</h1>
+  <p>{{ 'health.subtitle' | t }}</p>
+</header>
+
+<div class="filters">
+  <app-period-picker [(value)]="hours" [options]="periods" />
+</div>
+
+<div class="body" [class.refreshing]="loading() && timeline() !== null">
+  <section class="tiles">
+    @for (tile of tiles(); track tile.label) {
+      <article class="tile glass">
+        <div class="eyebrow">{{ tile.label | t }}</div>
+        <div class="tile-value">{{ tile.value }}</div>
+      </article>
+    }
+  </section>
+
+  @if (timeline(); as tl) {
+    <section class="panel glass">
+      <div class="panel-head">
+        <div>
+          <h2>{{ 'health.durationTitle' | t }}</h2>
+          <p class="panel-subtitle">{{ 'health.durationSubtitle' | t: { bucket: i18n.duration(tl.bucketSeconds) } }}</p>
+        </div>
+        <button type="button" class="ghost" (click)="showTable.set(!showTable())">
+          {{ (showTable() ? 'common.hideTable' : 'common.showTable') | t }}
+        </button>
+      </div>
+
+      @if (report()?.runs) {
+        <app-duration-chart [buckets]="tl.buckets" />
+      } @else {
+        <p class="empty">{{ 'health.noData' | t }}</p>
+      }
+
+      @if (showTable()) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'health.bucketStart' | t }}</th>
+                <th scope="col" class="numeric">{{ 'health.cycles' | t }}</th>
+                <th scope="col" class="numeric">{{ 'health.median' | t }}</th>
+                <th scope="col" class="numeric">{{ 'health.max' | t }}</th>
+                <th scope="col" class="numeric">{{ 'runStatus.Failed' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (bucket of tl.buckets; track bucket.startUtc) {
+                <tr>
+                  <td>{{ i18n.time(bucket.startUtc, true) }}</td>
+                  <td class="numeric">{{ i18n.number(bucket.runs) }}</td>
+                  <td class="numeric">{{ bucket.medianMs === null ? '—' : formatMs(bucket.medianMs) }}</td>
+                  <td class="numeric">{{ bucket.maxMs === null ? '—' : formatMs(bucket.maxMs) }}</td>
+                  <td class="numeric">{{ bucket.failed }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <div class="row">
+      <section class="panel glass">
+        <h2>{{ 'health.statusTitle' | t }}</h2>
+        <p class="panel-subtitle">{{ i18n.number(report()?.runs?.count ?? 0) }} {{ 'health.runs' | t }}</p>
+        <app-status-bar [counts]="statusCounts()" />
+      </section>
+
+      <section class="panel glass">
+        <h2>{{ 'health.availabilityTitle' | t }}</h2>
+        <p class="panel-subtitle">{{ 'health.availabilitySubtitle' | t: { threshold: i18n.duration(tl.gapThresholdSeconds) } }}</p>
+        <app-availability-strip [since]="tl.sinceUtc" [until]="tl.untilUtc" [gaps]="tl.gaps" />
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel glass">
+        <h2>{{ 'health.gapsTitle' | t }}</h2>
+        <p class="panel-subtitle">
+          {{ 'health.gapsCount' | t: { count: i18n.number(tl.totalGaps), total: i18n.duration(inactiveTotal()) } }}
+        </p>
+        @if (longestGaps().length === 0) {
+          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'health.noGaps' | t }}</p>
+        }
+        <ul class="list">
+          @for (gap of longestGaps(); track gap.fromUtc) {
+            <li>
+              <span class="mono muted">{{ i18n.time(gap.fromUtc, true) }} → {{ i18n.time(gap.toUtc, true) }}</span>
+              <span class="strong">{{ i18n.duration(span(gap)) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="panel glass">
+        <h2>{{ 'health.failuresTitle' | t }}</h2>
+        @if ((report()?.failures?.length ?? 0) === 0) {
+          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'health.noFailures' | t }}</p>
+        }
+        <ul class="list">
+          @for (failure of report()?.failures ?? []; track $index) {
+            <li class="failure">
+              <span><span class="badge tone-failure">{{ failure.repositoryName }}</span></span>
+              <span class="mono muted error" [title]="failure.error ?? ''">{{ failure.error }}</span>
+              <span class="muted">{{ i18n.time(failure.detectedAtUtc, true) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="row">
+      @if ((report()?.rewriteBursts?.length ?? 0) > 0) {
+        <section class="panel glass">
+          <h2>{{ 'health.burstsTitle' | t }}</h2>
+          <p class="panel-subtitle">{{ 'health.burstsHint' | t }}</p>
+          <ul class="list">
+            @for (burst of report()!.rewriteBursts; track burst.filePath) {
+              <li>
+                <span class="mono">{{ burst.repositoryName }}/{{ burst.filePath }}</span>
+                <span class="strong">{{ i18n.number(burst.count) }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (report()?.volumes; as volumes) {
+        <section class="panel glass">
+          <h2>{{ 'health.volumesTitle' | t }}</h2>
+          <dl class="volumes">
+            <dt>{{ 'health.database' | t }}</dt>
+            <dd>{{ i18n.bytes(volumes.databaseBytes) }}</dd>
+            <dt>{{ 'health.logs' | t }}</dt>
+            <dd>{{ i18n.bytes(volumes.logBytes) }} <span class="muted">· {{ 'health.logFiles' | t: { count: volumes.logFiles } }}</span></dd>
+            @if (volumes.lastResourceLine) {
+              <dt>{{ 'health.lastMeasure' | t }}</dt>
+              <dd class="mono small">{{ volumes.lastResourceLine }}</dd>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+  } @else {
+    <p class="empty">{{ 'common.loading' | t }}</p>
+  }
+
+  <app-reliability-panel />
+  <app-storage-panel />
+</div>

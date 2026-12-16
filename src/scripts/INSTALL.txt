@@ -1,0 +1,69 @@
+﻿Nisaba - installation (Windows 10/11, sans droits administrateur)
+================================================================================
+
+Guide complet : GUIDE.fr.html (English: GUIDE.en.html), dans ce dossier, puis après installation dans
+menu Démarrer > Guide Nisaba. Ce fichier n'en reprend que l'essentiel.
+
+0. AVANT d'extraire l'archive, vérifier qu'elle est authentique. Télécharger uniquement depuis la page
+   Releases du projet sur GitHub (jamais depuis une exécution « Actions » ni une copie transmise), puis :
+
+     Get-FileHash .\Nisaba-<version>-win-x64.zip -Algorithm SHA256
+
+   L'empreinte affichée doit être identique à celle de SHA256SUMS.txt, publié dans la même Release.
+   Avec GitHub CLI, la preuve de provenance confirme en plus que l'archive a été construite par la
+   CI du projet, à partir du code de cette version :
+
+     gh attestation verify .\Nisaba-<version>-win-x64.zip -R Sa-Bo27/nisaba
+
+   En cas de différence : ne pas installer.
+
+1. Extraire l'archive dans un dossier quelconque (ex. Téléchargements).
+2. Ouvrir PowerShell dans ce dossier, puis lancer :
+
+     powershell -NoProfile -ExecutionPolicy Bypass -File .\install-user-startup.ps1
+
+   L'agent est copié dans %LOCALAPPDATA%\Nisaba\bin, démarre à chaque connexion
+   (raccourci dans le dossier Démarrage) et est lancé immédiatement. Aucune fenêtre ne reste ouverte.
+
+   Si l'exécution de scripts ou de l'agent est bloquée par une stratégie de l'entreprise,
+   demander l'autorisation au service informatique : ne pas contourner ces contrôles.
+
+3. Ouvrir l'interface : menu Démarrer > Nisaba
+   (ou : & "$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe" --open
+    ; --browser chrome|edge|firefox pour forcer un navigateur, ou uiBrowser dans config.json)
+
+   Vérifier l'état à tout moment :
+
+     & "$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe" --diagnostics | Out-Host
+
+   (rapport également écrit dans %LOCALAPPDATA%\Nisaba\diagnostics.txt)
+
+4. Bilan de l'historique (dernières 24 h, ou --hours N) :
+
+     & "$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe" --report | Out-Host
+
+   (également écrit dans %LOCALAPPDATA%\Nisaba\report.txt)
+
+Configuration : %LOCALAPPDATA%\Nisaba\config.json (redémarrer l'agent après modification)
+Historique    : %LOCALAPPDATA%\Nisaba\data\changes.db
+Logs          : %LOCALAPPDATA%\Nisaba\logs
+
+Mise à jour : extraire et vérifier la nouvelle version (étape 0), puis relancer install-user-startup.ps1
+depuis son dossier. L'historique est conservé, la version précédente est gardée et l'agent sauvegarde la
+base avant de la mettre à niveau (data\backups). Une version plus ancienne que celle installée est refusée.
+
+Retour à la version précédente (si la nouvelle pose problème) :
+
+     powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Nisaba\rollback-user-startup.ps1"
+
+   Si la mise à jour a fait évoluer la base, elle est remise dans son état d'avant la mise à jour : les
+   changements détectés depuis sont perdus (la base remplacée est gardée dans data\changes-replaced-*.db).
+
+Version installée : & "$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe" --version | Out-Host
+
+Désinstallation (l'historique est conservé sauf confirmation explicite) :
+
+     powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Nisaba\uninstall-user-startup.ps1"
+
+L'agent lit les dépôts Git en lecture seule (aucun commit, checkout, reset, push...) et n'envoie
+aucune donnée à l'extérieur.

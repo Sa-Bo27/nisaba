@@ -1,0 +1,30 @@
+{
+  "scanIntervalSeconds": 20,
+  "discoveryIntervalMinutes": 10,
+  "gitExecutable": "git",
+  "roots": [
+    "%USERPROFILE%\\source",
+    "%USERPROFILE%\\repos",
+    "%USERPROFILE%\\Projects",
+    "%USERPROFILE%\\Documents\\Git"
+  ],
+  "excludedDirectoryNames": [
+    "node_modules",
+    "bin",
+    "obj",
+    ".vs",
+    ".idea",
+    ".cache",
+    "packages"
+  ],
+  "excludedPaths": [],
+  "maxDepth": 6,
+  "fetchRemotes": false,
+  "maxConcurrentRepositories": 2,
+  "commandTimeoutSeconds": 10,
+  "logRetentionDays": 14,
+  "logLevel": "Information",
+  "uiEnabled": true,
+  "uiPort": 47820,
+  "uiBrowser": "default"
+}

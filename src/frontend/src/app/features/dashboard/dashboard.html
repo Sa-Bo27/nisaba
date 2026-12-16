@@ -1,0 +1,95 @@
+<header class="page-header">
+  <div>
+    <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+    <h1>{{ 'dashboard.title' | t }}</h1>
+    <p class="muted">{{ 'dashboard.subtitle' | t }}</p>
+  </div>
+</header>
+
+<section class="kpis" aria-label="Indicateurs">
+  <article class="kpi glass">
+    <div class="eyebrow">{{ 'dashboard.monitored' | t }}</div>
+    <div class="kpi-value">{{ loaded() ? monitoredCount() : '—' }}</div>
+    <div class="kpi-bar"><span [style.width.%]="100"></span></div>
+  </article>
+  <article class="kpi glass">
+    <div class="eyebrow">{{ 'dashboard.events24h' | t }}</div>
+    <div class="kpi-value">{{ report() ? i18n.number(report()!.eventCount) : '—' }}</div>
+    <div class="kpi-bar violet"><span [style.width.%]="report() ? 100 : 0"></span></div>
+  </article>
+  <article class="kpi glass">
+    <div class="eyebrow">{{ 'dashboard.coverage' | t }}</div>
+    <div class="kpi-value">{{ coverage() }}</div>
+    <div class="kpi-bar green"><span [style.width.%]="(report()?.runs?.coverage ?? 0) * 100"></span></div>
+  </article>
+  <article class="kpi glass">
+    <div class="eyebrow">{{ 'dashboard.cycleMedian' | t }}</div>
+    <div class="kpi-value">{{ medianCycle() }}</div>
+    <div class="kpi-bar amber"><span [style.width.%]="report()?.runs?.medianMs ? 100 : 0"></span></div>
+  </article>
+</section>
+
+<div class="grid">
+  <section class="panel glass activity">
+    <h2>{{ 'dashboard.activity' | t }}</h2>
+    @if (events().length === 0 && loaded()) {
+      <p class="empty muted">{{ 'dashboard.noActivity' | t }}</p>
+    }
+    <app-event-timeline [events]="events()" />
+    @if (events().length > 0) {
+      <a routerLink="/events" class="see-all more">{{ 'dashboard.seeAll' | t }} →</a>
+    }
+  </section>
+
+  <div class="side">
+    @if (openAlerts().length > 0) {
+      <section class="panel glass">
+        <div class="panel-head">
+          <h2>{{ i18n.plural('alerts.openCount', agent.status()?.alerts?.open ?? openAlerts().length) }}</h2>
+          <a routerLink="/alerts" class="see-all">{{ 'alerts.seeAll' | t }} →</a>
+        </div>
+        <app-alert-list [alerts]="openAlerts()" [acknowledgeable]="false" />
+      </section>
+    }
+
+    <section class="panel glass">
+      <h2>{{ 'dashboard.attention' | t }}</h2>
+      @if (report(); as r) {
+        @if (r.attention.length === 0) {
+          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'dashboard.allClear' | t }}</p>
+        } @else {
+          <ul class="attention">
+            @for (item of r.attention; track $index) {
+              <li><span class="warn" aria-hidden="true">!</span>{{ attentionText(item) }}</li>
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head">
+        <h2>{{ 'dashboard.repositories' | t }}</h2>
+        <a routerLink="/repositories" class="see-all">{{ 'dashboard.seeAll' | t }} →</a>
+      </div>
+      <ul class="repos">
+        @for (repo of topRepositories(); track repo.id) {
+          <li [class.unmonitored]="!repo.isMonitored" [title]="repo.isMonitored ? repo.path : ('dashboard.unmonitored' | t)">
+            <div class="repo-main">
+              <span class="repo-name">{{ repo.displayName }}</span>
+              <span class="branch mono">
+                {{ repo.isDetached ? ('dashboard.detached' | t) : (repo.branch ?? '—') }}
+                <span class="sha">{{ repo.headCommit ? shortSha(repo.headCommit) : ('dashboard.noCommit' | t) }}</span>
+              </span>
+            </div>
+            @if (repo.pendingChanges > 0) {
+              <span class="pending mono">{{ repo.pendingChanges }} <small>{{ 'dashboard.pending' | t }}</small></span>
+            } @else {
+              <span class="clean">{{ 'dashboard.clean' | t }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</div>

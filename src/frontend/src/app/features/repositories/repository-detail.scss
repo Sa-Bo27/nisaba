@@ -1,0 +1,129 @@
+.back {
+  display: inline-block;
+  margin: 8px 4px 0;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--text-muted);
+
+  &:hover {
+    color: var(--cyan);
+  }
+}
+
+.path {
+  font-size: 12.5px;
+  color: var(--text-faint);
+  word-break: break-all;
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  color: var(--amber);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 18px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+
+.fact {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch {
+  color: var(--cyan);
+}
+
+.risk {
+  margin-bottom: 20px;
+
+  h2 {
+    margin-bottom: 12px;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  padding: 0 8px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+td {
+  padding: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  vertical-align: middle;
+}
+
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.file {
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+
+.all-clear {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+
+.check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  background: rgba(79, 242, 169, 0.12);
+  box-shadow: 0 0 12px rgba(79, 242, 169, 0.35);
+}
+
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.report-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  text-decoration: none;
+}

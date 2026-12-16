@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node
+node_modules/
+dist/
+
+# Artefacts générés par Visual Studio sous macOS (nom de dossier « obj\Debug »)
+src/frontend/obj*/
+
+# Divers
+.DS_Store
+*.db
+*.db-shm
+*.db-wal
+artifacts/
+
+# Hors du dépôt public (D33) : spécification interne et skills d'agent de développement, gardés en local.
+src/Plan_developpement_Change_Intelligence.docx
+src/.agents/

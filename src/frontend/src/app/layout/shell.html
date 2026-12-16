@@ -1,0 +1,72 @@
+<div class="layout">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <circle cx="9" cy="8" r="3" />
+          <circle cx="23" cy="16" r="3" />
+          <circle cx="9" cy="24" r="3" />
+          <path d="M9 11v10M12 8.5c6 0 8 3 8.5 5" />
+        </svg>
+      </span>
+      <div>
+        <div class="brand-name">{{ 'app.name' | t }}</div>
+        <div class="brand-tagline">{{ 'app.readOnly' | t }}</div>
+      </div>
+    </div>
+
+    <nav aria-label="Navigation">
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+          <span>{{ item.label | t }}</span>
+          @if (item.path === '/alerts' && openAlerts(); as alerts) {
+            @if (alerts.open > 0) {
+              <span
+                class="nav-badge"
+                [class.critical]="alerts.critical > 0"
+                [attr.aria-label]="i18n.plural('alerts.openCount', alerts.open)"
+              >{{ alerts.open > 99 ? '99+' : alerts.open }}</span>
+            }
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="agent" [class]="'agent agent-' + agent.health()" role="status">
+        <span class="pulse" aria-hidden="true"></span>
+        <div>
+          <div class="agent-label">{{ 'agent.' + agent.health() | t }}</div>
+          @if (lastCycle(); as when) {
+            <div class="agent-sub">{{ 'agent.lastCycle' | t: { time: when } }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="languages" role="group" [attr.aria-label]="'nav.language' | t">
+        @for (language of languages; track language) {
+          <button
+            type="button"
+            [class.selected]="i18n.language() === language"
+            [attr.aria-pressed]="i18n.language() === language"
+            (click)="i18n.use(language)"
+          >
+            {{ language.toUpperCase() }}
+          </button>
+        }
+      </div>
+
+      <div class="footer-row">
+        @if (agent.status(); as status) {
+          <span class="version mono">v{{ status.version.split('+')[0] }}</span>
+        }
+        <button type="button" class="sign-out" (click)="signOut()">{{ 'nav.signOut' | t }}</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

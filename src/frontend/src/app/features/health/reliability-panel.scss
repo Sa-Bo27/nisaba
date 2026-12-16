@@ -1,0 +1,33 @@
+.reliability {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tile.warn .tile-value {
+  color: var(--amber);
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 72px;
+  margin-top: 8px;
+
+  path {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.small {
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .panel-head {
+    flex-direction: column;
+  }
+}

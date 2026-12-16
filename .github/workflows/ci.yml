@@ -1,0 +1,316 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    # Seul un tag de version (vX.Y.Z), poussé par un mainteneur, produit un paquet installable : job release.
+    tags: ['v*']
+  # Une pull request, y compris d'un fork, est construite et testée, mais ne publie aucun paquet :
+  # son workflow et ses scripts sont ceux de la PR, donc contrôlés par son auteur.
+  pull_request:
+
+# Lecture seule par défaut ; le job release reçoit seulement les droits dont il a besoin.
+permissions:
+  contents: read
+
+# Actions épinglées par SHA de commit (un tag peut être déplacé vers un autre code) ;
+# Dependabot propose les mises à jour (.github/dependabot.yml).
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows est la cible ; macOS est le poste de développement.
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PACKAGE_VERSION: 1.0.0-ci.${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: src
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Le jeton n'est pas laissé dans .git/config pour les étapes suivantes.
+          persist-credentials: false
+
+      # SDK exact fixé par global.json : la version de Microsoft.NET.ILLink.Tasks (paquet implicite du SDK)
+      # figure dans packages.lock.json, un autre SDK ferait échouer la restauration verrouillée.
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+
+      # Interface Angular 22 : Node 22.22+, 24.15+ ou 26+.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+
+      - name: Outils
+        run: |
+          dotnet --info
+          git --version
+          node --version
+
+      # --ignore-scripts : aucun script d'installation de dépendance ne s'exécute (paquet npm compromis).
+      # npm ci vérifie l'empreinte de chaque paquet inscrite dans package-lock.json.
+      - name: Interface (installation, tests, build)
+        working-directory: src/frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx ng test --watch=false
+          npm run build
+
+      # Projets de l'agent (l'AppHost Aspire ne sert qu'au développement). Le build de l'agent
+      # copie l'interface construite ci-dessus dans son dossier wwwroot. CI=true : restauration NuGet
+      # en mode verrouillé (packages.lock.json), cf. Directory.Build.props.
+      - name: Build
+        run: >
+          dotnet build ChangeIntelligence.Agent/ChangeIntelligence.Agent.csproj -c Release
+          && dotnet build tests/ChangeIntelligence.Domain.Tests -c Release
+          && dotnet build tests/ChangeIntelligence.Infrastructure.Git.Tests -c Release
+          && dotnet build tests/ChangeIntelligence.Infrastructure.Persistence.Tests -c Release
+          && dotnet build tests/ChangeIntelligence.Agent.Tests -c Release
+
+      - name: Tests
+        shell: bash
+        run: |
+          for project in Domain Infrastructure.Git Infrastructure.Persistence Agent; do
+            dotnet test tests/ChangeIntelligence.$project.Tests -c Release --no-build \
+              --logger "trx;LogFileName=$project.trx" --results-directory ../TestResults || exit 1
+          done
+
+      - name: Diagnostics
+        shell: bash
+        env:
+          NISABA_HOME: ${{ runner.temp }}/ci-home
+        run: dotnet ChangeIntelligence.Agent/bin/Release/net10.0/Nisaba.dll --diagnostics
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults
+
+      # Packaging et cycle installation / désinstallation réels sous Windows (Windows PowerShell 5.1).
+      # Le paquet sert à ce test seulement : il n'est pas publié (cf. job release).
+      - name: Publication Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        # Interface déjà construite et testée plus haut : pas de second npm ci.
+        run: .\scripts\publish-windows.ps1 -Version $env:PACKAGE_VERSION -SkipFrontendBuild
+
+      - name: Installation, démarrage, instance unique, désinstallation
+        if: runner.os == 'Windows'
+        shell: powershell
+        # Messages en ASCII : le runner écrit ce script sans BOM, Windows PowerShell 5.1 le lirait en ANSI.
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Resolve-Path "..\artifacts\Nisaba-$env:PACKAGE_VERSION-win-x64"
+          & "$package\install-user-startup.ps1"
+
+          $root = Join-Path $env:LOCALAPPDATA 'Nisaba'
+          $exe = Join-Path $root 'bin\Nisaba.exe'
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nisaba.lnk'
+          if (-not (Test-Path $shortcut)) { throw 'Startup shortcut missing.' }
+
+          Start-Sleep -Seconds 5
+          $agent = Get-Process -Name 'Nisaba' | Where-Object { $_.Path -eq $exe }
+          if (-not $agent) { throw 'Agent is not running.' }
+          if ($agent.MainWindowHandle -ne 0) { throw 'Agent opened a window.' }
+          if (-not (Test-Path (Join-Path $root 'data\changes.db'))) { throw 'Database not created.' }
+
+          # Interface web servie par l'agent, sur la boucle locale uniquement.
+          $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Nisaba.lnk'
+          if (-not (Test-Path $menu)) { throw 'Start Menu shortcut missing.' }
+          if (-not (Test-Path (Join-Path $root 'bin\wwwroot\index.html'))) { throw 'Web interface not installed.' }
+          $guide = Join-Path ([Environment]::GetFolderPath('Programs')) 'Guide Nisaba.lnk'
+          if (-not (Test-Path $guide)) { throw 'Guide shortcut missing.' }
+          foreach ($language in 'fr', 'en') {
+            if ((Get-Content (Join-Path $root "bin\GUIDE.$language.html") -Raw) -notmatch '<section>') { throw "Guide ($language) not installed." }
+          }
+          $endpoint = Get-Content (Join-Path $root 'ui.json') -Raw | ConvertFrom-Json
+          $page = Invoke-WebRequest -UseBasicParsing -Uri "$($endpoint.url)/"
+          if ($page.Content -notmatch '<app-root') { throw 'Web interface not served.' }
+          try { Invoke-WebRequest -UseBasicParsing -Uri "$($endpoint.url)/api/status" | Out-Null; throw 'API answered without token.' }
+          catch { if ($_.Exception.Response.StatusCode.value__ -ne 401) { throw } }
+          $token = (Get-Content (Join-Path $root 'ui-token') -Raw).Trim()
+          $status = Invoke-RestMethod -Uri "$($endpoint.url)/api/status" -Headers @{ Authorization = "Bearer $token" }
+          if ($status.database.schemaVersion -lt 2) { throw 'Unexpected database schema.' }
+
+          $second = Start-Process -FilePath $exe -PassThru -Wait
+          if ($second.ExitCode -ne 4) { throw "Second instance should have been refused (exit code $($second.ExitCode))." }
+
+          & "$root\uninstall-user-startup.ps1" -KeepData
+          if (Test-Path $shortcut) { throw 'Shortcut not removed.' }
+          if (Test-Path $menu) { throw 'Start Menu shortcut not removed.' }
+          if (Test-Path $guide) { throw 'Guide shortcut not removed.' }
+          if (Test-Path (Join-Path $root 'bin')) { throw 'Program files not removed.' }
+          if (-not (Test-Path (Join-Path $root 'data\changes.db'))) { throw 'History should have been kept.' }
+
+          & "$root\uninstall-user-startup.ps1" -RemoveData -Force
+          if (Test-Path $root) { throw 'Data not removed.' }
+          Write-Host 'Install / uninstall cycle OK'
+
+      # Mise à jour versionnée (D31) : une « ancienne » version (même code, numéro 0.1.0) est installée, puis le
+      # paquet testé par-dessus. Vérifie bin.previous, install.json, la réparation, le refus d'une version plus
+      # ancienne, puis le retour arrière avec restauration d'une sauvegarde de la base.
+      - name: Mise a jour, reparation, retour arriere
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\scripts\publish-windows.ps1 -Version 0.1.0 -SkipFrontendBuild | Out-Null
+          $old = Resolve-Path '..\artifacts\Nisaba-0.1.0-win-x64'
+          $new = Resolve-Path "..\artifacts\Nisaba-$env:PACKAGE_VERSION-win-x64"
+          $root = Join-Path $env:LOCALAPPDATA 'Nisaba'
+          function Installed { Get-Content (Join-Path $root 'install.json') -Raw | ConvertFrom-Json }
+
+          & "$old\install-user-startup.ps1" -NoStart
+          if ((Installed).version -ne '0.1.0') { throw "Unexpected version after first install: $((Installed).version)" }
+          if (Test-Path "$root\bin.previous") { throw 'No previous version expected after a first install.' }
+
+          & "$new\install-user-startup.ps1" -NoStart
+          $info = Installed
+          if ($info.version -ne $env:PACKAGE_VERSION) { throw "Upgrade not recorded: $($info.version)" }
+          if ($info.previousVersion -ne '0.1.0') { throw "Previous version not recorded: $($info.previousVersion)" }
+          if (-not (Test-Path "$root\bin.previous\Nisaba.exe")) { throw 'bin.previous missing.' }
+          if (-not (Test-Path "$root\rollback-user-startup.ps1")) { throw 'Rollback script not installed.' }
+
+          # Repair (same version): the previous version is kept.
+          & "$new\install-user-startup.ps1" -NoStart
+          if ((Installed).previousVersion -ne '0.1.0') { throw 'Repair lost the previous version.' }
+
+          $refused = $false
+          try { & "$old\install-user-startup.ps1" -NoStart } catch { $refused = $true }
+          if (-not $refused) { throw 'Downgrade should have been refused.' }
+
+          # The agent really runs once (creates its database), then a consistent backup is taken with --backup,
+          # named like the one a schema migration makes after the update: the rollback must restore it.
+          $exe = "$root\bin\Nisaba.exe"
+          $agent = Start-Process -FilePath $exe -PassThru
+          $deadline = (Get-Date).AddSeconds(30)
+          while (-not (Test-Path "$root\data\changes.db")) {
+            if ((Get-Date) -gt $deadline) { throw 'Database not created by the running agent.' }
+            Start-Sleep -Milliseconds 500
+          }
+          Start-Sleep -Seconds 3
+          $backup = Join-Path "$root\data\backups" ("changes-v{0}-{1:yyyyMMdd'T'HHmmss'Z'}.db" -f (Installed).schemaVersion, [DateTime]::UtcNow)
+          $backupRun = Start-Process -FilePath $exe -ArgumentList '--backup', "`"$backup`"" -NoNewWindow -Wait -PassThru
+          if ($backupRun.ExitCode -ne 0) { throw "--backup failed (exit code $($backupRun.ExitCode))." }
+          Stop-Process -Id $agent.Id -Force
+          $agent.WaitForExit(10000) | Out-Null
+          & "$root\rollback-user-startup.ps1" -Force -NoStart
+          if ((Installed).version -ne '0.1.0') { throw "Rollback not recorded: $((Installed).version)" }
+          if (Test-Path "$root\bin.previous") { throw 'bin.previous should be gone after a rollback.' }
+          if (-not (Get-ChildItem "$root\data" -Filter 'changes-replaced-*.db')) { throw 'Replaced database not kept.' }
+          $versionFile = Join-Path $env:RUNNER_TEMP 'version.txt'
+          Start-Process -FilePath "$root\bin\Nisaba.exe" -ArgumentList '--version' -RedirectStandardOutput $versionFile -NoNewWindow -Wait
+          $version = @(Get-Content $versionFile)[0]
+          if ($version -ne 'Nisaba 0.1.0') { throw "Unexpected program after rollback: $version" }
+
+          & "$root\uninstall-user-startup.ps1" -RemoveData -Force
+          if (Test-Path $root) { throw 'Data not removed.' }
+          Write-Host 'Upgrade / repair / downgrade refusal / rollback OK'
+
+  # Paquet officiel : uniquement pour un tag vX.Y.Z, après le succès des tests sur le même commit.
+  # Publié dans une GitHub Release avec ses empreintes SHA-256 et, pour un dépôt public, une
+  # attestation de provenance (preuve signée : ce fichier vient de ce workflow, à ce commit).
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-and-test
+    runs-on: windows-latest
+    permissions:
+      contents: write        # créer la Release
+      id-token: write        # signer l'attestation (jeton OIDC du workflow)
+      attestations: write    # enregistrer l'attestation
+    env:
+      # Valeur passée par variable d'environnement, jamais insérée dans le texte d'un script.
+      TAG: ${{ github.ref_name }}
+    defaults:
+      run:
+        working-directory: src
+        # PowerShell 7 : lit en UTF-8 les scripts que le runner écrit sans BOM (accents des notes de version).
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+
+      # Sans cache : le paquet officiel est construit à partir du registre npm et du lockfile seulement.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Version (tag = version du projet)
+        id: version
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Tag inattendu : $env:TAG (attendu : vX.Y.Z)." }
+          $version = $Matches[1]
+          [xml]$project = Get-Content ChangeIntelligence.Agent\ChangeIntelligence.Agent.csproj
+          $declared = @($project.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
+          if ($declared -ne $version) { throw "Le tag $env:TAG ne correspond pas à <Version>$declared</Version>." }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Interface
+        working-directory: src/frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci a échoué.' }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw 'npm run build a échoué.' }
+
+      - name: Publication Windows
+        run: .\scripts\publish-windows.ps1 -Version $env:VERSION -SkipFrontendBuild
+
+      - name: Empreintes SHA-256
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "Nisaba-$env:VERSION-win-x64"
+          # Format de sha256sum : vérifiable sous Windows (Get-FileHash) comme sous Linux et macOS.
+          Get-FileHash "..\artifacts\$name.zip", "..\artifacts\$name\Nisaba.exe" -Algorithm SHA256 |
+            ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
+            Set-Content "..\artifacts\SHA256SUMS.txt" -Encoding ascii
+          Get-Content "..\artifacts\SHA256SUMS.txt"
+
+      # Les attestations sont gratuites pour un dépôt public ; un dépôt privé exige GitHub Enterprise Cloud.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.event.repository.visibility == 'public'
+        with:
+          subject-path: |
+            artifacts/Nisaba-${{ steps.version.outputs.version }}-win-x64.zip
+            artifacts/Nisaba-${{ steps.version.outputs.version }}-win-x64/Nisaba.exe
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = "Nisaba-$env:VERSION-win-x64"
+          $notes = @"
+          Nisaba $env:VERSION for Windows 10/11 (x64), built by GitHub Actions from tag $env:TAG. No admin rights needed.
+
+          Before installing, check that the archive is this one:
+
+              Get-FileHash .\$name.zip -Algorithm SHA256              # must match SHA256SUMS.txt
+              gh attestation verify .\$name.zip -R $env:REPOSITORY   # build provenance
+
+          Install: see INSTALL.txt in the archive, or the user guide (GUIDE.en.html, GUIDE.fr.html).
+          "@
+          Set-Content "..\artifacts\release-notes.md" $notes -Encoding utf8
+          gh release create $env:TAG "..\artifacts\$name.zip" "..\artifacts\SHA256SUMS.txt" `
+            --verify-tag --title "Nisaba $env:VERSION" --notes-file "..\artifacts\release-notes.md"
+          if ($LASTEXITCODE -ne 0) { throw "gh release create a échoué (code $LASTEXITCODE)." }

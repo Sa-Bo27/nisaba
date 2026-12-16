@@ -1,0 +1,252 @@
+{
+  "scanIntervalSeconds": 20,
+  "discoveryIntervalMinutes": 10,
+  "gitExecutable": "git",
+  "roots": [
+    "%USERPROFILE%\\source",
+    "%USERPROFILE%\\repos",
+    "%USERPROFILE%\\Projects",
+    "%USERPROFILE%\\Documents\\Git"
+  ],
+  "excludedDirectoryNames": [
+    "node_modules",
+    "bin",
+    "obj",
+    ".vs",
+    ".idea",
+    ".cache",
+    "packages"
+  ],
+  "excludedPaths": [],
+  "maxDepth": 6,
+  "trustedRepositories": [],
+  "fetchRemotes": false,
+  "maxConcurrentRepositories": 2,
+  "commandTimeoutSeconds": 10,
+  "logRetentionDays": 14,
+  "logLevel": "Information",
+  "uiEnabled": true,
+  "uiPort": 47820,
+  "uiBrowser": "default",
+  "rules": {
+    "protectedBranches": {
+      "enabled": true,
+      "branches": [
+        "main",
+        "master"
+      ]
+    },
+    "sensitiveFiles": {
+      "enabled": true,
+      "patterns": [
+        ".env",
+        ".env.*",
+        "*.env",
+        "*.pem",
+        "*.key",
+        "*.pfx",
+        "*.p12",
+        "*.keystore",
+        "*.jks",
+        "*.kdbx",
+        "id_rsa*",
+        "id_ecdsa*",
+        "id_ed25519*",
+        "secrets.json",
+        "credentials*.json",
+        ".npmrc",
+        ".pypirc"
+      ]
+    },
+    "mergeConflicts": {
+      "enabled": true
+    },
+    "collectionFailures": {
+      "enabled": true,
+      "afterMinutes": 30
+    },
+    "highRisk": {
+      "enabled": true
+    }
+  },
+  "risk": {
+    "enabled": true,
+    "mediumThreshold": 30,
+    "highThreshold": 60,
+    "categories": [
+      {
+        "name": "ci",
+        "weight": 15,
+        "patterns": [
+          ".github/workflows/**",
+          ".github/actions/**",
+          ".gitlab-ci.yml",
+          ".gitlab/**",
+          "azure-pipelines*.yml",
+          ".azure-pipelines/**",
+          "Jenkinsfile",
+          ".circleci/**",
+          "bitbucket-pipelines.yml",
+          ".buildkite/**"
+        ]
+      },
+      {
+        "name": "database",
+        "weight": 15,
+        "patterns": [
+          "**/migrations/**",
+          "**/migration/**",
+          "*.sql",
+          "**/db/schema*",
+          "liquibase/**",
+          "flyway/**"
+        ]
+      },
+      {
+        "name": "infrastructure",
+        "weight": 15,
+        "patterns": [
+          "Dockerfile*",
+          "*.dockerfile",
+          "docker-compose*.yml",
+          "docker-compose*.yaml",
+          "compose*.yml",
+          "*.tf",
+          "*.tfvars",
+          "*.bicep",
+          "**/k8s/**",
+          "**/kubernetes/**",
+          "**/helm/**",
+          "Chart.yaml",
+          "**/ansible/**"
+        ]
+      },
+      {
+        "name": "security",
+        "weight": 20,
+        "patterns": [
+          "**/auth/**",
+          "**/authentication/**",
+          "**/authorization/**",
+          "**/security/**",
+          "**/identity/**",
+          "*Auth*.cs",
+          "*Crypto*",
+          "*Password*",
+          "*Token*.cs",
+          "SECURITY.md",
+          "CODEOWNERS"
+        ]
+      },
+      {
+        "name": "dependencies",
+        "weight": 10,
+        "patterns": [
+          "package.json",
+          "package-lock.json",
+          "npm-shrinkwrap.json",
+          "yarn.lock",
+          "pnpm-lock.yaml",
+          "*.csproj",
+          "*.fsproj",
+          "Directory.Packages.props",
+          "Directory.Build.props",
+          "packages.lock.json",
+          "global.json",
+          "requirements*.txt",
+          "pyproject.toml",
+          "poetry.lock",
+          "Pipfile*",
+          "go.mod",
+          "go.sum",
+          "Cargo.toml",
+          "Cargo.lock",
+          "pom.xml",
+          "build.gradle*",
+          "settings.gradle*",
+          "Gemfile*",
+          "composer.json",
+          "composer.lock"
+        ]
+      },
+      {
+        "name": "configuration",
+        "weight": 8,
+        "patterns": [
+          "appsettings*.json",
+          "*.config",
+          "*.ini",
+          "*.toml",
+          "*.properties",
+          ".env.example",
+          "config/**",
+          "*.yaml",
+          "*.yml"
+        ]
+      }
+    ],
+    "testPatterns": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/spec/**",
+      "*.test.*",
+      "*.spec.*",
+      "*Tests.cs",
+      "*Test.cs",
+      "*Test.java",
+      "*Tests.java",
+      "*_test.go",
+      "test_*.py",
+      "*_test.py",
+      "*Test.kt",
+      "*_spec.rb"
+    ],
+    "codeExtensions": [
+      ".cs",
+      ".fs",
+      ".vb",
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx",
+      ".mjs",
+      ".py",
+      ".java",
+      ".kt",
+      ".go",
+      ".rs",
+      ".rb",
+      ".php",
+      ".swift",
+      ".m",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".h",
+      ".hpp",
+      ".scala",
+      ".dart",
+      ".vue",
+      ".svelte"
+    ]
+  },
+  "ai": {
+    "enabled": false,
+    "endpoint": "http://127.0.0.1:11434",
+    "model": "llama3.2:3b",
+    "contextTokens": 8192,
+    "maxOutputTokens": 1024,
+    "stepTimeoutSeconds": 180,
+    "jobTimeoutSeconds": 900,
+    "maxParallelRequests": 1,
+    "maxCodeBytes": 32768,
+    "maxFileBytes": 8192,
+    "maxCommitsPerRepository": 200
+  },
+  "digest": {
+    "retentionDays": 90,
+    "rememberRecipients": true,
+    "subjectPrefix": "[Change Intelligence]"
+  }
+}

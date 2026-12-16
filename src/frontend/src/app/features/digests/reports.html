@@ -1,0 +1,53 @@
+<header class="page-header">
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'reports.title' | t }}</h1>
+  <p>{{ 'reports.subtitle' | t }}</p>
+</header>
+
+<div class="columns">
+  <div class="main">
+    @if (ai(); as status) {
+      @if (!status.enabled) {
+        <section class="panel glass notice">
+          <h2>{{ 'reports.disabledTitle' | t }}</h2>
+          <p class="panel-subtitle">{{ 'reports.disabledBody' | t }}</p>
+          <pre class="config">"ai": {{ '{' }} "enabled": true, "model": "{{ status.model }}" {{ '}' }}</pre>
+        </section>
+      } @else if (!status.reachable || !status.modelInstalled) {
+        <section class="panel glass notice warning" role="status">
+          <h2>{{ (status.reachable ? 'reports.modelMissingTitle' : 'reports.unreachableTitle') | t }}</h2>
+          <p class="panel-subtitle">
+            {{ (status.reachable ? 'reports.modelMissingBody' : 'reports.unreachableBody') | t: { model: status.model, endpoint: status.endpoint } }}
+          </p>
+          <code>ollama pull {{ status.model }}</code>
+        </section>
+      }
+    }
+    @if (enabled()) {
+      <app-digest-new [model]="ai()?.model ?? ''" [preselected]="preselected" [initial]="initial" (created)="opened($event)" />
+    }
+  </div>
+
+  <aside class="panel glass history">
+    <h2>{{ 'reports.historyTitle' | t }}</h2>
+    <p class="panel-subtitle">{{ 'reports.historyHint' | t }}</p>
+    @if (digests(); as list) {
+      @if (list.length === 0) {
+        <p class="empty">{{ 'reports.historyEmpty' | t }}</p>
+      }
+      <ul>
+        @for (digest of list; track digest.id) {
+          <li>
+            <a [routerLink]="['/reports', digest.id]">
+              <span class="subject">{{ digest.subject ?? ('reports.untitled' | t) }}</span>
+              <span class="meta">{{ period(digest.period) }} · {{ digest.repositoryNames.join(', ') }}</span>
+              <span class="badge" [class]="'badge status-' + digest.status">{{ 'reports.status.' + digest.status | t }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">{{ 'common.loading' | t }}</p>
+    }
+  </aside>
+</div>

@@ -1,0 +1,183 @@
+<header class="page-header">
+  <a routerLink="/reports" class="back">← {{ 'reports.title' | t }}</a>
+  <h1>{{ subject() || ('reports.untitled' | t) }}</h1>
+  @if (digest(); as d) {
+    <p>
+      {{ period() }} · {{ 'reports.generatedWith' | t: { model: d.model } }}
+      @if (d.includedCode) {
+        · {{ 'reports.withCode' | t }}
+      }
+      @if (d.exportedAtUtc) {
+        · <span class="badge status-Exported">{{ 'reports.exportedOn' | t: { time: i18n.relative(d.exportedAtUtc) } }}</span>
+      }
+    </p>
+    @if (aiEnabled()) {
+      <div class="header-actions">
+        <button type="button" (click)="regenerate()">{{ (otherLanguage() === 'en' ? 'reports.regenerateEn' : 'reports.regenerateFr') | t }}</button>
+        <span class="muted small">{{ 'reports.regenerateHint' | t }}</span>
+      </div>
+    }
+  }
+</header>
+
+@if (notFound()) {
+  <section class="panel glass"><p class="empty">{{ 'reports.notFound' | t }}</p></section>
+} @else if (digest()) {
+  <div class="columns">
+    <div class="main">
+      <section class="panel glass">
+        <h2>{{ 'reports.editTitle' | t }}</h2>
+        <p class="panel-subtitle">{{ 'reports.editHint' | t }}</p>
+
+        <label class="block">
+          <span class="group-label">{{ 'reports.subject' | t }}</span>
+          <input class="field" maxlength="200" [ngModel]="subject()" (ngModelChange)="subject.set($event); exported.set(null)" />
+        </label>
+
+        @if (sections().length > 1 || overview()) {
+          <label class="block">
+            <span class="group-label">{{ 'reports.overview' | t }}</span>
+            <textarea class="field" rows="4" maxlength="4000" [ngModel]="overview()" (ngModelChange)="overview.set($event); exported.set(null)"></textarea>
+          </label>
+        }
+
+        @for (section of sections(); track section.repositoryId; let i = $index) {
+          <fieldset class="section" [class.incomplete]="!section.generated">
+            <legend>{{ section.repositoryName }}</legend>
+            <p class="stats">{{ stats(section.statistics) }}</p>
+            @if (!section.generated) {
+              <div class="unavailable">
+                <p class="warning small">{{ 'reports.sectionUnavailable' | t }}</p>
+                @if (aiEnabled() && retry()?.repositoryId !== section.repositoryId) {
+                  <button type="button" [disabled]="retry() !== null || busy()" (click)="startRetry(section.repositoryId)">{{ 'reports.retry' | t }}</button>
+                }
+              </div>
+              @if (retry(); as r) {
+                @if (r.repositoryId === section.repositoryId) {
+                  <div class="retry" role="status" aria-live="polite">
+                    @if (r.job; as job) {
+                      <p class="small"><strong>{{ 'reports.job.' + job.state | t }}</strong></p>
+                    } @else if (r.preview; as p) {
+                      <p class="small">{{ 'reports.retryHint' | t: { model: p.model } }}</p>
+                      @for (repository of p.repositories; track repository.repositoryId) {
+                        @if (repository.excluded.length > 0) {
+                          <p class="muted small">{{ 'reports.excludedTitle' | t }}
+                            @for (file of repository.excluded; track file.path) {
+                              <code>{{ file.path }}</code>
+                            }
+                          </p>
+                        }
+                        <pre class="prompt">{{ repository.text }}</pre>
+                      }
+                      @if (p.repositories.length === 0) {
+                        <p class="error">{{ 'reports.noActivity' | t }}</p>
+                      }
+                    } @else if (!r.error) {
+                      <p class="muted small">{{ 'common.loading' | t }}</p>
+                    }
+                    @if (r.error) {
+                      <p class="error" role="alert">{{ r.error }}</p>
+                    }
+                    <div class="actions">
+                      <button type="button" (click)="cancelRetry()">{{ 'reports.cancel' | t }}</button>
+                      @if (r.preview && !r.job && r.preview.repositories.length > 0) {
+                        <button type="button" class="primary" (click)="confirmRetry()">{{ 'reports.retryConfirm' | t }}</button>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            }
+            <label class="block">
+              <span class="group-label">{{ 'reports.summary' | t }}</span>
+              <textarea class="field" rows="5" maxlength="6000" [ngModel]="section.summary" (ngModelChange)="updateSection(i, 'summary', $event)"></textarea>
+            </label>
+            <div class="lists">
+              <label class="block">
+                <span class="group-label">{{ 'reports.highlights' | t }}</span>
+                <textarea class="field" rows="4" [ngModel]="section.highlights" (ngModelChange)="updateSection(i, 'highlights', $event)"></textarea>
+              </label>
+              <label class="block">
+                <span class="group-label">{{ 'reports.attention' | t }}</span>
+                <textarea class="field" rows="4" [ngModel]="section.attention" (ngModelChange)="updateSection(i, 'attention', $event)"></textarea>
+              </label>
+            </div>
+            <p class="muted small">{{ 'reports.oneItemPerLine' | t }}</p>
+          </fieldset>
+        }
+
+        <div class="actions">
+          <button type="button" class="danger" (click)="remove()">{{ 'reports.delete' | t }}</button>
+          <span class="spacer"></span>
+          @if (dirty()) {
+            <span class="unsaved">{{ 'reports.unsaved' | t }}</span>
+          } @else if (savedAt()) {
+            <span class="muted small">{{ 'reports.saved' | t }}</span>
+          }
+          <button type="button" [disabled]="busy() || !dirty()" (click)="save()">{{ 'reports.save' | t }}</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel glass">
+        <h2>{{ 'reports.recipientsTitle' | t }}</h2>
+        <p class="panel-subtitle">{{ 'reports.recipientsHint' | t }}</p>
+        <app-recipient-input [(to)]="to" [(cc)]="cc" [suggestions]="suggestions()" (forget)="forget($event)" />
+        <div class="actions">
+          <button type="button" class="primary" [disabled]="busy() || !recipientsValid()" (click)="exportEmail()">{{ 'reports.openInMail' | t }}</button>
+        </div>
+        @if (exported(); as result) {
+          <div class="exported" role="status">
+            @if (result.opened) {
+              <p>{{ 'reports.exportedOpened' | t }}</p>
+            } @else {
+              <p class="warning">{{ 'reports.exportedNotOpened' | t }}</p>
+            }
+            <a [href]="emlUrl(result.fileName)" [attr.download]="result.fileName">{{ 'reports.downloadEml' | t }}</a>
+          </div>
+        }
+        @for (message of errors(); track message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      </section>
+
+      <section class="panel glass email-preview">
+        <h2>{{ 'reports.emailPreview' | t }}</h2>
+        <p class="panel-subtitle">{{ 'reports.emailPreviewHint' | t }}</p>
+        <div class="email">
+          <div class="email-subject">{{ subject() }}</div>
+          <p class="muted small">{{ period() }}</p>
+          @for (paragraph of paragraphs(overview()); track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          @for (section of sections(); track section.repositoryId) {
+            <h3>{{ section.repositoryName }}</h3>
+            <p class="muted small">{{ stats(section.statistics) }}</p>
+            @for (paragraph of paragraphs(section.summary); track $index) {
+              <p>{{ paragraph }}</p>
+            }
+            @if (items(section.highlights).length > 0) {
+              <p class="list-title">{{ 'reports.highlights' | t }}</p>
+              <ul>
+                @for (item of items(section.highlights); track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+            @if (items(section.attention).length > 0) {
+              <p class="list-title">{{ 'reports.attention' | t }}</p>
+              <ul>
+                @for (item of items(section.attention); track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+} @else {
+  <section class="panel glass"><p class="empty">{{ 'common.loading' | t }}</p></section>
+}

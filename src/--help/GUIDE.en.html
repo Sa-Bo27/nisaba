@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nisaba guide</title>
+<style>
+:root { color-scheme: light dark; --text: #1d2130; --muted: #5d6488; --bg: #fbfbfd; --panel: #eef0f6; --accent: #3557c7; --border: #d8dbe6; }
+@media (prefers-color-scheme: dark) { :root { --text: #e8ebf7; --muted: #8e96b8; --bg: #0a0d1f; --panel: #151a33; --accent: #7aa2ff; --border: #262c4a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow: auto; padding: 32px 20px; border-right: 1px solid var(--border); }
+nav h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+nav ol { margin: 0 0 24px; padding-left: 20px; }
+nav a { color: var(--text); text-decoration: none; } nav a:hover { color: var(--accent); }
+main { padding: 32px 48px 80px; }
+section { padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+h1 { font-size: 28px; margin: 0 0 16px; } h2 { font-size: 20px; margin: 28px 0 8px; } h3 { font-size: 16px; }
+a { color: var(--accent); }
+code { font: 13px ui-monospace, Consolas, monospace; background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--panel); padding: 12px 16px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+blockquote { margin: 12px 0; padding: 4px 16px; border-left: 4px solid var(--accent); background: var(--panel); }
+@media (max-width: 800px) { .layout { display: block; } nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); } main { padding: 24px 16px; } }
+@media print { nav { display: none; } .layout { display: block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<h2>Contents</h2>
+<ol><li><a href="#01-installation">Installation</a></li><li><a href="#02-usage">Usage</a></li><li><a href="#03-reports">Activity reports</a></li><li><a href="#04-configuration">Configuration</a></li><li><a href="#05-updating">Updating and rolling back</a></li><li><a href="#06-troubleshooting">Troubleshooting</a></li><li><a href="#07-privacy">Privacy and data</a></li></ol>
+<a href="GUIDE.fr.html">Version française</a>
+</nav>
+<main>
+<section>
+<h1 id="01-installation">Installation</h1>
+<p>Nisaba watches the Git repositories on your computer and keeps a history of what happens in them: commits, branch changes, modified files. With an AI model installed on your computer, it can also draft a report of your activity, which you review before sending it.</p>
+<h2>What the tool does, and what it does not do</h2>
+<p><strong>It does:</strong></p>
+<ul><li>find the Git repositories in your profile (the <code>source</code>, <code>repos</code>, <code>Projects</code> and <code>Documents\Git</code> folders by default);</li><li>check them every 20 seconds and record what changes, in a local database;</li><li>alert you when a rule is triggered: a commit on <code>main</code>, a sensitive file (<code>.env</code>, private key) modified, a merge conflict, a high-risk change;</li><li>show all of this in a local web interface, in English or French;</li><li>optionally, prepare a draft activity report, which you review and then send from Outlook.</li></ul>
+<p><strong>It does not:</strong></p>
+<ul><li><strong>change your repositories</strong>: it only reads them. It never runs <code>commit</code>, <code>checkout</code>, <code>reset</code>, <code>push</code> or <code>fetch</code>;</li><li><strong>send anything off your computer</strong>: no server, no telemetry, no online account. The interface can only be reached from your computer (address <code>127.0.0.1</code>). The AI, if you turn it on, also runs on your computer;</li><li><strong>store the content of your files</strong>: only names, sizes and dates. The only exceptions are the text of activity reports and, while one is being prepared, what you agreed to send to the local AI (see <a href="#07-privacy">Privacy</a>);</li><li><strong>need administrator rights</strong>: everything is installed in your profile, with no Windows service.</li></ul>
+<h2>Requirements</h2>
+<ul><li>Windows 10 or 11, with a standard user account.</li><li><a href="https://git-scm.com/download/win">Git for Windows</a> installed (the <code>git</code> command must work).</li><li>For activity reports only: <a href="https://ollama.com">Ollama</a> (see <a href="#03-reports">Reports</a>).</li></ul>
+<p>The program contains everything it needs: there is no .NET or Node.js to install.</p>
+<blockquote><p>If a company policy blocks PowerShell scripts or downloaded programs, ask your IT department for permission. Do not work around these controls.</p></blockquote>
+<h2>Check the archive before installing</h2>
+<p>Download the <code>Nisaba-&lt;version&gt;-win-x64.zip</code> archive <strong>only</strong> from the project's <em>Releases</em> page on GitHub, never from a copy someone sent you. Before extracting it, check its fingerprint:</p>
+<pre><code>Get-FileHash .\Nisaba-&lt;version&gt;-win-x64.zip -Algorithm SHA256</code></pre>
+<p>The result must match the corresponding line of <code>SHA256SUMS.txt</code>, published on the same page. With GitHub CLI, you can also check that the archive was built by the project:</p>
+<pre><code>gh attestation verify .\Nisaba-&lt;version&gt;-win-x64.zip -R Sa-Bo27/nisaba</code></pre>
+<p>If either check fails, <strong>do not install</strong>.</p>
+<h2>Install</h2>
+<ol><li>Extract the archive to any folder, for example <em>Downloads</em>.</li><li><p>Open PowerShell in that folder (right-click in the folder, <em>Open in Terminal</em>), then run:</p><pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install-user-startup.ps1</code></pre></li></ol>
+<p>The script:</p>
+<ul><li>checks the signature of the files and stops if any of them was modified;</li><li>copies the program to <code>%LOCALAPPDATA%\Nisaba\bin</code>;</li><li>creates a shortcut in the <em>Startup</em> folder, so the agent starts every time you sign in;</li><li>creates two Start Menu shortcuts: <strong>Nisaba</strong> (the interface) and <strong>Guide Nisaba</strong> (this guide);</li><li>shows a diagnostic, then starts the agent. No window stays open: the agent runs in the background.</li></ul>
+<p>Option: <code>-NoStart</code> installs without starting the agent (it will start the next time you sign in).</p>
+<h2>First start</h2>
+<p>Open <strong>Start Menu &gt; Nisaba</strong>. Your browser shows the dashboard. On the first pass, every repository found appears with a &quot;First observed&quot; event: this is the starting point, later changes are compared to it.</p>
+<p>If a repository is missing, it is probably outside the watched folders: add its parent folder to <code>roots</code> in the configuration (see <a href="#04-configuration">Configuration</a>), then restart the agent.</p>
+<p>To check the agent's status at any time:</p>
+<pre><code>&amp; &quot;$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe&quot; --diagnostics | Out-Host</code></pre>
+<h2>Where the files are</h2>
+<p>Everything is in <code>%LOCALAPPDATA%\ChangeIntelligence</code>:</p>
+<table><thead><tr><th>Item</th><th>Location</th></tr></thead><tbody><tr><td>Program</td><td><code>bin\</code> (previous version: <code>bin.previous\</code>)</td></tr><tr><td>Configuration</td><td><code>config.json</code></td></tr><tr><td>History</td><td><code>data\changes.db</code>, backups in <code>data\backups\</code></td></tr><tr><td>Logs</td><td><code>logs\agent-YYYYMMDD.log</code></td></tr><tr><td>Latest diagnostics and report</td><td><code>diagnostics.txt</code>, <code>report.txt</code></td></tr><tr><td>Email drafts</td><td><code>outbox\</code> (deleted after one day)</td></tr></tbody></table>
+<h2>Uninstall</h2>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$env:LOCALAPPDATA\Nisaba\uninstall-user-startup.ps1&quot;</code></pre>
+<p>The program and the shortcuts are removed. The history, configuration and logs are <strong>kept</strong>, unless you type <code>OUI</code> (French for &quot;yes&quot;) at the prompt. Options: <code>-KeepData</code> (keep without asking), <code>-RemoveData</code> (delete, with confirmation; add <code>-Force</code> to skip it).</p>
+</section>
+<section>
+<h1 id="02-usage">Usage</h1>
+<p>Open the interface from <strong>Start Menu &gt; Nisaba</strong>. It only works while the agent is running. Choose the language at the bottom of the left menu (English or French).</p>
+<h2>Accessing the interface</h2>
+<p>The Start Menu shortcut opens a session without a password to type: it passes a one-time code to the browser, valid for two minutes. The session ends after 8 hours without activity, after 24 hours in any case, when you click <em>Sign out</em>, or when the agent restarts. Just open the shortcut again.</p>
+<p>Do not bookmark <code>http://127.0.0.1:47820</code>: if that port is taken by another program, the agent picks another one, and only the shortcut knows the right address.</p>
+<p>To choose the browser: <code>Nisaba.exe --open --browser chrome</code> (or <code>edge</code>, <code>firefox</code>), or the <code>uiBrowser</code> configuration key.</p>
+<h2>Dashboard</h2>
+<p>The last 24 hours on this computer: the agent's status (active, late, failing), attention points, open alerts, the activity of each repository and the latest events. This is the screen to look at first.</p>
+<h2>Repositories</h2>
+<p>The list of known repositories, with their branch, latest commit, number of files being changed and recent activity. A repository marked &quot;not found at the last discovery&quot; was moved or deleted: its history can still be viewed.</p>
+<p>Click a repository to see its status file by file, its risk analysis and its latest events. The <strong>Include in a report</strong> button prepares an activity report limited to that repository.</p>
+<h2>Events</h2>
+<p>The full timeline of what was detected, newest first:</p>
+<table><thead><tr><th>Event</th><th>Meaning</th></tr></thead><tbody><tr><td>First observed</td><td>The repository was just discovered: starting point</td></tr><tr><td>New commit</td><td>One or more commits arrived; their messages, authors and dates are shown</td></tr><tr><td>Branch changed</td><td>The current branch changed</td></tr><tr><td>Added, Modified, Deleted, Renamed</td><td>A file tracked by Git changed</td></tr><tr><td>Untracked</td><td>A new file is not tracked by Git yet</td></tr><tr><td>Conflict</td><td>A file has a merge conflict</td></tr><tr><td>Change reverted</td><td>A file went back to its state in the last commit</td></tr><tr><td>Clean tree</td><td>No more pending changes</td></tr><tr><td>Collection failed</td><td>The repository could not be read (see <a href="#06-troubleshooting">Troubleshooting</a>)</td></tr></tbody></table>
+<p>Filters let you choose a repository, event types and a period, and search for text, including in commit messages and authors.</p>
+<h2>Alerts</h2>
+<p>Rules point out what deserves your attention:</p>
+<table><thead><tr><th>Rule</th><th>Severity</th><th>Triggered when</th></tr></thead><tbody><tr><td>Commit on a protected branch</td><td>Warning</td><td>A commit lands directly on <code>main</code> or <code>master</code></td></tr><tr><td>Sensitive file touched</td><td>Critical</td><td>A file such as <code>.env</code>, <code>*.pem</code>, <code>id_rsa</code> is added or modified</td></tr><tr><td>Merge conflict</td><td>Warning</td><td>A file has a conflict</td></tr><tr><td>Collection failing</td><td>Warning</td><td>A repository stays unreadable for more than 30 minutes</td></tr><tr><td>High-risk change</td><td>Warning</td><td>A commit or pending changes reach the high risk threshold</td></tr></tbody></table>
+<p>An alert stays <strong>open</strong> until you acknowledge it. While it is open, the same situation does not create a new alert. <strong>Acknowledge</strong> means &quot;seen&quot;: the alert stays in the history. <em>Acknowledge all</em> handles every displayed alert at once. Rules are set in the configuration (<code>rules</code> section).</p>
+<h2>Risk analysis</h2>
+<p>Every new commit, and the pending changes, get a score from 0 to 100, computed without AI from the number of lines and files changed, file categories (continuous integration, database, infrastructure, security, dependencies, configuration), binary files, large deletions, missing tests and protected branches. Every point is explained: nothing is hidden.</p>
+<p>Default levels: low below 30, medium from 30 to 59, high from 60. Only file names and line counts are used, never their content.</p>
+<h2>Health</h2>
+<p>How regularly the agent works: number and duration of scan cycles, interruptions (computer asleep, session closed), collection failures, files modified in bursts (often an automatic backup or a build tool).</p>
+<p>The <strong>Reliability</strong> section follows the agent over time, over 7, 30 or 90 days: starts, unclean shutdowns (crash, forced stop or computer turned off without signing out), health of each repository, history size and installed versions. The <strong>Retention</strong> section shows how long each kind of data is kept and when the last purge took place (see <a href="#07-privacy">Privacy</a>).</p>
+<h2>Command line</h2>
+<p>Every command is used with <code>&amp; &quot;$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe&quot;</code>, followed by:</p>
+<table><thead><tr><th>Option</th><th>Effect</th></tr></thead><tbody><tr><td><code>--open [--browser chrome]</code></td><td>Opens the interface of the running agent</td></tr><tr><td><code>--diagnostics</code></td><td>Checks the configuration, Git, folders, database and AI (also written to <code>diagnostics.txt</code>)</td></tr><tr><td><code>--report [--hours N]</code></td><td>Summary of the last 24 hours, or N hours (also written to <code>report.txt</code>)</td></tr><tr><td><code>--version</code></td><td>Program version and database schema</td></tr><tr><td><code>--list-backups</code></td><td>Database backups</td></tr><tr><td><code>--backup &lt;file&gt;</code></td><td>Consistent copy of the database to a file (works while the agent runs)</td></tr><tr><td><code>--restore-backup &lt;file|latest&gt;</code></td><td>Restores a backup (agent stopped)</td></tr></tbody></table>
+<p>Add <code>| Out-Host</code> so that PowerShell waits for the command to finish and shows its output.</p>
+</section>
+<section>
+<h1 id="03-reports">Activity reports</h1>
+<p>The <strong>Reports</strong> screen prepares a report of what was done in your repositories over a period: one summary per repository and an overall overview. It is written by an AI model <strong>installed on your computer</strong>, reviewed and corrected by you, then opened as a draft in Outlook (or your mail client), where you click <em>Send</em> yourself.</p>
+<p>This feature is off by default. The rest of the tool works without it.</p>
+<h2>Installing the local AI (Ollama)</h2>
+<ol><li>Install <a href="https://ollama.com/download">Ollama for Windows</a>. It installs in your profile and starts with Windows; if the installation asks for administrator rights on your computer, check with your IT department.</li><li><p>Download a model, in PowerShell:</p><pre><code>ollama pull qwen2.5</code></pre></li><li>Check that it answers: <code>ollama run qwen2.5 &quot;Hello&quot;</code> must print an answer.</li></ol>
+<p><strong>Which model?</strong> On a computer with a recent graphics card, <code>qwen2.5</code> (about 5 GB) writes well in English and French, in about fifteen seconds per repository. Without a graphics card, prefer a smaller model such as <code>llama3.2:3b</code> (2 GB), faster but less accurate. Avoid models that &quot;think&quot; for a long time before answering (such as <code>qwen3</code>) on a computer without a graphics card: they often exceed the time limit.</p>
+<h2>Turning reports on</h2>
+<p>In <code>config.json</code>, fill in the <code>ai</code> section with the exact model name (as shown by <code>ollama list</code>):</p>
+<pre><code>&quot;ai&quot;: {
+  &quot;enabled&quot;: true,
+  &quot;model&quot;: &quot;qwen2.5:latest&quot;
+}</code></pre>
+<p>Restart the agent (see <a href="#06-troubleshooting">Troubleshooting</a>), then run <code>--diagnostics</code>: the AI section must say that the server answers and that the model is installed. Ollama's address must be local (<code>127.0.0.1</code>, <code>localhost</code> or <code>[::1]</code>): a network address is refused at startup.</p>
+<h2>Preparing a report</h2>
+<p>In <strong>Reports &gt; New report</strong>:</p>
+<ol><li>choose the <strong>period</strong> (last 7, 14 or 30 days, or exact dates, 90 days at most);</li><li>tick the <strong>repositories</strong>;</li><li>choose the report <strong>language</strong> (English or French);</li><li>leave <strong>Include code</strong> unticked, unless you have a specific need (see below);</li><li>click <strong>Preview</strong>.</li></ol>
+<p>The preview shows <strong>exactly</strong> the text the model will read, repository by repository. Nothing is sent to the model before you click <strong>Generate</strong>. Generation keeps running in the background if you leave the page, and resumes after the agent restarts; the progress of each repository is shown, and <strong>Cancel</strong> stops it.</p>
+<p><strong>What the model reads.</strong> By default, only what the history already contains: commit messages, author names, dates, names of changed files with line counts, risk categories. If you tick <strong>Include code</strong>, diff excerpts are added, except for sensitive files (<code>.env</code>, keys…), binaries and untracked files, within a size limit. Code never appears in the email.</p>
+<p>The report's figures (commits, authors, files, lines, risk) are computed by the tool, not by the model: they cannot be made up.</p>
+<h2>Reviewing and correcting</h2>
+<p>The generated report opens in the review screen. Correct the <strong>subject</strong>, the <strong>overview</strong> and, for each repository, the <strong>summary</strong>, <strong>highlights</strong> and <strong>attention points</strong> (one item per line). This text, and only this text, will be sent. Click <strong>Save</strong>: the &quot;Unsaved changes&quot; notice stays visible until you do.</p>
+<ul><li>If the model could not summarize a repository, the section says so: <strong>Retry</strong> runs that repository again (after a new preview), or complete the text yourself.</li><li><strong>Redo in French</strong> (or in English) creates a new report with the same period and repositories; the previous one stays in the history.</li></ul>
+<p>Reports are kept for 90 days by default (<code>retention.digestDays</code>), then deleted.</p>
+<h2>Sending by email</h2>
+<p>In <strong>Recipients</strong>, type the addresses in <strong>To</strong> and <strong>Cc</strong> (you can paste a list separated by commas or semicolons). Addresses already used for these repositories are suggested; the cross next to a suggestion removes it for good.</p>
+<p><strong>Open in mail client</strong> creates a draft and opens it in your default mail client. Check it, then click <em>Send</em>. The agent sends nothing itself: no mail server, no password, and your company's rules (signature, filtering, archiving) apply as for any email.</p>
+<ul><li>If no mail client opens, use <strong>Download the draft (.eml)</strong> and open the file.</li><li>The tool cannot know whether the email was actually sent: the report is marked &quot;exported&quot;.</li><li>On macOS, Apple Mail opens the draft as a received message: use <em>Send Again</em>.</li></ul>
+</section>
+<section>
+<h1 id="04-configuration">Configuration</h1>
+<p>The configuration is in <code>%LOCALAPPDATA%\Nisaba\config.json</code>. The file is created on first start with every default value. Open it with Notepad or any text editor.</p>
+<h2>General rules</h2>
+<ul><li>A missing key keeps its default value: you can remove the keys you do not change.</li><li>An unknown key or an out-of-range value <strong>prevents the agent from starting</strong>. The exact message is in the logs and in <code>--diagnostics</code>, which also checks the configuration.</li><li><code>//</code> comments and a trailing comma in a list are accepted.</li><li>In paths, <code>%USERPROFILE%</code>, <code>%LOCALAPPDATA%</code>… and <code>~</code> are replaced by their value. In JSON, a backslash is written twice: <code>&quot;%USERPROFILE%\\source&quot;</code>.</li><li><strong>After any change, restart the agent</strong> (see <a href="#06-troubleshooting">Troubleshooting</a>).</li><li>The agent never writes to this file after creating it: an update keeps your settings.</li></ul>
+<h2>Monitoring</h2>
+<table><thead><tr><th>Key</th><th>Default</th><th>Range</th><th>Purpose</th></tr></thead><tbody><tr><td><code>scanIntervalSeconds</code></td><td>20</td><td>5 to 3600</td><td>Time between two checks of the repositories</td></tr><tr><td><code>discoveryIntervalMinutes</code></td><td>10</td><td>1 to 1440</td><td>Time between two searches for new repositories</td></tr><tr><td><code>roots</code></td><td><code>source</code>, <code>repos</code>, <code>Projects</code>, <code>Documents\Git</code> in your profile</td><td>at least one</td><td>Folders where repositories are searched</td></tr><tr><td><code>excludedDirectoryNames</code></td><td><code>node_modules</code>, <code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code>, <code>.cache</code>, <code>packages</code></td><td></td><td>Folder names never searched</td></tr><tr><td><code>excludedPaths</code></td><td>none</td><td></td><td>Specific folders never searched</td></tr><tr><td><code>maxDepth</code></td><td>6</td><td>0 to 32</td><td>Search depth below each root</td></tr><tr><td><code>trustedRepositories</code></td><td>none</td><td></td><td>Repositories (or parent folders) allowed to declare their own Git filters</td></tr><tr><td><code>gitExecutable</code></td><td><code>git</code></td><td>not empty</td><td>Git command, or full path to <code>git.exe</code></td></tr><tr><td><code>maxConcurrentRepositories</code></td><td>2</td><td>1 to 16</td><td>Repositories checked at the same time</td></tr><tr><td><code>commandTimeoutSeconds</code></td><td>10</td><td>1 to 300</td><td>Maximum duration of a Git command</td></tr><tr><td><code>fetchRemotes</code></td><td>false</td><td>must stay false</td><td>Reserved: the agent never contacts Git servers</td></tr></tbody></table>
+<p><strong>Refused repositories.</strong> Git can run programs declared in a repository's configuration (<code>filter.&lt;name&gt;.clean</code>, <code>smudge</code>, <code>process</code> filters). Since the agent checks your repositories on its own, without you, it refuses a repository that declares such a filter in <code>.git/config</code>: it shows up as &quot;Collection failed&quot;. If the filter is yours (git-crypt, <code>git lfs install --local</code>), add the repository or a parent folder to <code>trustedRepositories</code>. A repository whose <code>.git</code> files point to a network share (<code>\\server\share</code>) is always refused: accessing it would send your Windows credentials to that server.</p>
+<h2>Interface and logs</h2>
+<table><thead><tr><th>Key</th><th>Default</th><th>Range</th><th>Purpose</th></tr></thead><tbody><tr><td><code>uiEnabled</code></td><td>true</td><td></td><td>Local web interface; false: the agent monitors without exposing anything</td></tr><tr><td><code>uiPort</code></td><td>47820</td><td>0, or 1024 to 65535</td><td>Interface port (a free port is picked if it is taken; 0: always a free port)</td></tr><tr><td><code>uiBrowser</code></td><td><code>default</code></td><td><code>default</code>, <code>chrome</code>, <code>edge</code>, <code>firefox</code></td><td>Browser opened by the Start Menu and <code>--open</code></td></tr><tr><td><code>logLevel</code></td><td><code>Information</code></td><td><code>Verbose</code>, <code>Debug</code>, <code>Information</code>, <code>Warning</code>, <code>Error</code>, <code>Fatal</code></td><td>Log detail</td></tr><tr><td><code>logRetentionDays</code></td><td></td><td>1 to 365</td><td>Former key, replaced by <code>retention.logDays</code></td></tr></tbody></table>
+<h2>Alert rules</h2>
+<table><thead><tr><th>Key</th><th>Default</th><th>Purpose</th></tr></thead><tbody><tr><td><code>rules.protectedBranches.enabled</code></td><td>true</td><td>Alert on a commit landing directly on a protected branch</td></tr><tr><td><code>rules.protectedBranches.branches</code></td><td><code>main</code>, <code>master</code></td><td>Protected branches</td></tr><tr><td><code>rules.sensitiveFiles.enabled</code></td><td>true</td><td>Critical alert when a sensitive file is added or modified</td></tr><tr><td><code>rules.sensitiveFiles.patterns</code></td><td><code>.env</code>, <code>.env.*</code>, <code>*.env</code>, <code>*.pem</code>, <code>*.key</code>, <code>*.pfx</code>, <code>*.p12</code>, <code>*.keystore</code>, <code>*.jks</code>, <code>*.kdbx</code>, <code>id_rsa*</code>, <code>id_ecdsa*</code>, <code>id_ed25519*</code>, <code>secrets.json</code>, <code>credentials*.json</code>, <code>.npmrc</code>, <code>.pypirc</code></td><td><code>.gitignore</code>-style patterns, case-insensitive; a pattern without <code>/</code> matches the file name anywhere</td></tr><tr><td><code>rules.mergeConflicts.enabled</code></td><td>true</td><td>Alert on a merge conflict</td></tr><tr><td><code>rules.collectionFailures.enabled</code></td><td>true</td><td>Alert when a repository stays unreadable</td></tr><tr><td><code>rules.collectionFailures.afterMinutes</code></td><td>30 (1 to 1440)</td><td>Failure duration before the alert</td></tr><tr><td><code>rules.highRisk.enabled</code></td><td>true</td><td>Alert when a change reaches the high risk threshold</td></tr></tbody></table>
+<p>The sensitive file patterns are also used to exclude these files from the code sent to the AI.</p>
+<h2>Risk analysis</h2>
+<table><thead><tr><th>Key</th><th>Default</th><th>Purpose</th></tr></thead><tbody><tr><td><code>risk.enabled</code></td><td>true</td><td>Risk score of commits and pending changes</td></tr><tr><td><code>risk.mediumThreshold</code></td><td>30</td><td>Score from which the risk is medium (1 to 100, lower than the next one)</td></tr><tr><td><code>risk.highThreshold</code></td><td>60</td><td>Score from which the risk is high</td></tr><tr><td><code>risk.categories</code></td><td><code>ci</code> 15, <code>database</code> 15, <code>infrastructure</code> 15, <code>security</code> 20, <code>dependencies</code> 10, <code>configuration</code> 8</td><td>File categories; a file belongs to the first category with a matching pattern</td></tr><tr><td><code>risk.categories[].name</code></td><td></td><td>Category name, unique</td></tr><tr><td><code>risk.categories[].weight</code></td><td>10</td><td>Points added when the category is touched</td></tr><tr><td><code>risk.categories[].patterns</code></td><td></td><td>Patterns of the category's files (at least one)</td></tr><tr><td><code>risk.testPatterns</code></td><td><code>**/tests/**</code>, <code>*.spec.*</code>, <code>*Tests.cs</code>…</td><td>Files recognized as tests</td></tr><tr><td><code>risk.codeExtensions</code></td><td><code>.cs</code>, <code>.ts</code>, <code>.py</code>, <code>.java</code>, <code>.go</code>…</td><td>Code extensions: changing code without tests adds points</td></tr></tbody></table>
+<p>Setting <code>risk.categories</code> replaces the whole list: copy the default categories you want to keep.</p>
+<h2>Local AI and reports</h2>
+<table><thead><tr><th>Key</th><th>Default</th><th>Range</th><th>Purpose</th></tr></thead><tbody><tr><td><code>ai.enabled</code></td><td>false</td><td></td><td>Turns activity reports on</td></tr><tr><td><code>ai.endpoint</code></td><td><code>http://127.0.0.1:11434</code></td><td>local address only</td><td>Ollama's address</td></tr><tr><td><code>ai.model</code></td><td><code>llama3.2:3b</code></td><td>Ollama model name</td><td>Model used, as shown by <code>ollama list</code></td></tr><tr><td><code>ai.contextTokens</code></td><td>8192</td><td>2048 to 131072</td><td>Context size requested from the model</td></tr><tr><td><code>ai.maxOutputTokens</code></td><td>1024</td><td>128 to 8192</td><td>Maximum length of an answer</td></tr><tr><td><code>ai.stepTimeoutSeconds</code></td><td>180</td><td>10 to 1800</td><td>Time limit for one repository's summary</td></tr><tr><td><code>ai.jobTimeoutSeconds</code></td><td>900</td><td>30 to 7200</td><td>Time limit for a whole report</td></tr><tr><td><code>ai.maxParallelRequests</code></td><td>1</td><td>1 to 4</td><td>Repositories summarized at the same time</td></tr><tr><td><code>ai.maxCodeBytes</code></td><td>32768</td><td>0 to 262144</td><td>Total code sent when &quot;Include code&quot; is ticked; 0: never</td></tr><tr><td><code>ai.maxFileBytes</code></td><td>8192</td><td>256 to 65536</td><td>Maximum code sent per file</td></tr><tr><td><code>ai.maxCommitsPerRepository</code></td><td>200</td><td>10 to 2000</td><td>Maximum commits read per repository</td></tr><tr><td><code>digest.rememberRecipients</code></td><td>true</td><td></td><td>Remembers the addresses used to suggest them next time</td></tr><tr><td><code>digest.subjectPrefix</code></td><td><code>[Nisaba]</code></td><td>40 characters</td><td>Start of the email subject (empty: none)</td></tr><tr><td><code>digest.retentionDays</code></td><td></td><td>1 to 3650</td><td>Former key, replaced by <code>retention.digestDays</code></td></tr></tbody></table>
+<h2>Data retention</h2>
+<p>How many days each kind of data is kept; a purge runs every day (see <a href="#07-privacy">Privacy</a>).</p>
+<table><thead><tr><th>Key</th><th>Default</th><th>Range</th><th>Data</th></tr></thead><tbody><tr><td><code>retention.eventDays</code></td><td>365</td><td>90 to 3650</td><td>Events (commits, branches, files)</td></tr><tr><td><code>retention.snapshotDays</code></td><td>30</td><td>7 to 3650</td><td>Successive repository states (the latest of each repository is always kept)</td></tr><tr><td><code>retention.runDays</code></td><td>30</td><td>30 to 365</td><td>Scan cycles (about 4,300 a day)</td></tr><tr><td><code>retention.acknowledgedAlertDays</code></td><td>180</td><td>7 to 3650</td><td>Acknowledged alerts (an open alert is never deleted)</td></tr><tr><td><code>retention.digestDays</code></td><td>90</td><td>1 to 3650</td><td>Activity reports</td></tr><tr><td><code>retention.logDays</code></td><td>14</td><td>1 to 365</td><td>Log files</td></tr><tr><td><code>retention.reliabilityDays</code></td><td>90</td><td>30 to 365</td><td>Reliability measurements</td></tr></tbody></table>
+<p>The former keys <code>logRetentionDays</code> and <code>digest.retentionDays</code> still work when the new key is absent; <code>--diagnostics</code> then asks you to move them. If the former and the new key have different values, the agent refuses to start.</p>
+<h2>Example</h2>
+<p>Also watch <code>D:\dev</code>, check every 60 seconds and turn reports on:</p>
+<pre><code>{
+  &quot;scanIntervalSeconds&quot;: 60,
+  &quot;roots&quot;: [&quot;%USERPROFILE%\\source&quot;, &quot;D:\\dev&quot;],
+  &quot;ai&quot;: { &quot;enabled&quot;: true, &quot;model&quot;: &quot;qwen2.5:latest&quot; }
+}</code></pre>
+</section>
+<section>
+<h1 id="05-updating">Updating and rolling back</h1>
+<p>The tool never looks for a new version on the Internet: you decide when to update, from an archive you have checked.</p>
+<h2>Updating</h2>
+<ol><li>Download and <strong>check</strong> the new archive as for a first installation (see <a href="#01-installation">Installation</a>).</li><li><p>Extract it, then run its installation script from its folder:</p><pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install-user-startup.ps1</code></pre></li></ol>
+<p>The script stops the agent, installs the new version and starts it again. It shows, for example, <code>Mise à jour : 0.5.0 -&gt; 1.0.0</code> (the script's messages are in French). Your history and configuration are kept.</p>
+<ul><li>A version <strong>older</strong> than the installed one is refused: use the rollback below instead. The <code>-AllowDowngrade</code> option forces the installation, but the database will then have to be restored by hand.</li><li>Reinstalling <strong>the same version</strong> repairs the installation (missing or damaged files).</li><li>With <code>-RollbackOnFailure</code>, the script automatically goes back to the previous version if the new one fails its diagnostics.</li></ul>
+<p>To see the installed version:</p>
+<pre><code>&amp; &quot;$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe&quot; --version | Out-Host</code></pre>
+<h2>What an update keeps</h2>
+<ul><li><strong>The previous version of the program</strong>, in <code>bin.previous</code>. Only one is kept: the one before the update.</li><li><strong>A backup of the database.</strong> When a new version has to change the structure of the database, it first copies it to <code>data\backups</code> (for example <code>changes-v7-20261111T090000Z.db</code>). The three most recent backups are kept. If the copy is impossible (disk full), the database is not changed and the agent does not start: free some space, then start it again.</li><li><strong>Your configuration</strong>: the agent never writes to <code>config.json</code> after creating it. Files created by previous versions remain valid.</li></ul>
+<h2>Going back to the previous version</h2>
+<p>If the new version causes problems:</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$env:LOCALAPPDATA\Nisaba\rollback-user-startup.ps1&quot;</code></pre>
+<p>The script explains what it will do and asks you to type <code>OUI</code> (French for &quot;yes&quot;). Then it:</p>
+<ol><li>stops the agent;</li><li>if the update changed the database, puts it back in its state <strong>just before the update</strong>. Changes detected since then are lost; the current database is kept aside, in <code>data\changes-replaced-….db</code>;</li><li>puts the previous version of the program back and starts the agent.</li></ol>
+<p>Options: <code>-Force</code> (no confirmation), <code>-NoStart</code> (do not start the agent). Only one rollback is possible: the version before the previous one is not kept. To try the update again later, run the new version's installation script again.</p>
+<h2>Database backups</h2>
+<p>The commands used by the rollback are also available directly:</p>
+<pre><code>$agent = &quot;$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe&quot;
+&amp; $agent --list-backups | Out-Host                 # backups, newest first
+&amp; $agent --backup &quot;D:\backups\changes.db&quot; | Out-Host      # manual copy, agent running or not
+&amp; $agent --restore-backup latest | Out-Host        # restores the newest
+&amp; $agent --restore-backup &quot;C:\…\changes-v7-….db&quot; | Out-Host</code></pre>
+<p>Restoring is only possible <strong>while the agent is stopped</strong>. It first checks that the backup is intact and readable by this version; otherwise nothing is changed. The replaced database is always kept aside.</p>
+<p>To back up your history (before changing computers, for example), use <code>--backup</code>: the copy is consistent even while the agent runs. Do not copy <code>changes.db</code> by hand while the agent runs: the latest writes are still in the <code>changes.db-wal</code> journal file. To keep your configuration too, copy <code>config.json</code>.</p>
+</section>
+<section>
+<h1 id="06-troubleshooting">Troubleshooting</h1>
+<h2>First step: the diagnostics</h2>
+<pre><code>&amp; &quot;$env:LOCALAPPDATA\Nisaba\bin\Nisaba.exe&quot; --diagnostics | Out-Host</code></pre>
+<p>They check the configuration, Git, the watched folders (with a trial check of each repository), the database, the agent's last session, the backups and the local AI. The output is also written to <code>%LOCALAPPDATA%\Nisaba\diagnostics.txt</code>. The agent's messages are in French.</p>
+<h2>Stopping and restarting the agent</h2>
+<ul><li><p><strong>Stop</strong>: Task Manager &gt; Details &gt; <code>Nisaba.exe</code> &gt; End task, or in PowerShell:</p><pre><code>Get-Process Nisaba | Stop-Process</code></pre></li><li><strong>Start</strong>: double-click the <em>Nisaba</em> shortcut in the Startup folder (<code>shell:startup</code> in File Explorer), or sign out of Windows and back in.</li></ul>
+<p>A forced stop is harmless for the history; it only shows up as an &quot;unclean shutdown&quot; in Health &gt; Reliability.</p>
+<h2>The interface does not open</h2>
+<table><thead><tr><th>Message</th><th>Cause and solution</th></tr></thead><tbody><tr><td>&quot;L'agent n'est pas lancé&quot; (the agent is not running)</td><td>Start the agent (see above), then open the shortcut again</td></tr><tr><td>&quot;Agent unreachable&quot; in the browser</td><td>The agent stopped or is restarting: wait a few seconds and open the shortcut again</td></tr><tr><td>&quot;Protected access&quot; / session expired</td><td>Open the Start Menu shortcut again: it creates a new session</td></tr><tr><td>Nothing happens</td><td><code>uiEnabled</code> may be false, or the configuration is invalid: run the diagnostics</td></tr></tbody></table>
+<h2>The agent does not start</h2>
+<p>The exit code and the logs (<code>logs\agent-YYYYMMDD.log</code>) give the reason:</p>
+<table><thead><tr><th>Code</th><th>Meaning</th><th>What to do</th></tr></thead><tbody><tr><td>2</td><td>Invalid configuration</td><td>Read the diagnostics message, fix <code>config.json</code></td></tr><tr><td>3</td><td>Unreadable database</td><td>See &quot;Unreadable database&quot; below</td></tr><tr><td>4</td><td>An agent is already running</td><td>Normal: one instance per user</td></tr><tr><td>5</td><td>Interface unavailable (<code>--open</code>)</td><td>The agent is stopped or starting</td></tr><tr><td>6</td><td>Backup or restore impossible (<code>--backup</code>, <code>--restore-backup</code>)</td><td>No database, file already exists, backup damaged or too recent</td></tr></tbody></table>
+<p><strong>Unreadable database.</strong> If the message mentions a database &quot;plus récente que cet agent&quot; (newer than this agent), it was upgraded by a newer version: reinstall that version, or restore a backup (see <a href="#05-updating">Updating</a>). If the backup before the upgrade failed, free some disk space.</p>
+<h2>A repository is missing or failing</h2>
+<ul><li><strong>Missing</strong>: its folder is not under one of the <code>roots</code>, is too deep (<code>maxDepth</code>) or in an excluded folder. New repositories are searched for every 10 minutes.</li><li><p><strong>&quot;Collection failed&quot;</strong>: the error detail is shown in the event. Common causes:</p><ul><li>&quot;dépôt refusé&quot; (repository refused): the repository declares its own Git filter; if it is yours, add it to</li></ul><p><code>trustedRepositories</code>;</p><ul><li>&quot;délai dépassé&quot; (time limit exceeded): slow disk, antivirus or very large repository; increase</li></ul><p><code>commandTimeoutSeconds</code>;</p><ul><li>&quot;dossier introuvable&quot; (folder not found): the repository was moved or deleted.</li></ul></li><li><strong>Files modified in bursts</strong> (Health): a tool keeps rewriting a file. Add its folder to <code>excludedPaths</code>, or ignore it in the repository's <code>.gitignore</code>.</li></ul>
+<h2>Activity reports</h2>
+<table><thead><tr><th>Message</th><th>What to do</th></tr></thead><tbody><tr><td>&quot;Local AI disabled&quot;</td><td>Turn the <code>ai</code> section on (see <a href="#03-reports">Reports</a>) and restart the agent</td></tr><tr><td>&quot;Ollama server unreachable&quot;</td><td>Start Ollama (icon in the notification area), then reload the page</td></tr><tr><td>&quot;Model not installed&quot;</td><td><code>ollama pull &lt;model&gt;</code>, and check that <code>ai.model</code> matches <code>ollama list</code> exactly</td></tr><tr><td>Time limit exceeded</td><td>Model too slow for this computer: choose a smaller model, or increase <code>ai.stepTimeoutSeconds</code></td></tr><tr><td>Summary in the wrong language or incomplete</td><td>Try a larger model; check the chosen language; correct it during review</td></tr><tr><td>No mail client opens</td><td>Download the <code>.eml</code> draft and open it; check the default app for <code>.eml</code> files</td></tr></tbody></table>
+<h2>What to send to support</h2>
+<ul><li>the <code>diagnostics.txt</code> file;</li><li>the log of the day concerned (<code>logs\agent-YYYYMMDD.log</code>);</li><li>the <code>report.txt</code> summary (produced by <code>--report</code>), if the problem is about detection.</li></ul>
+<p>Read them before sending them: they contain the paths and names of your repositories, but never the content of your files. <strong>Never</strong> send the <code>ui-token</code> file: it is the key to your history.</p>
+</section>
+<section>
+<h1 id="07-privacy">Privacy and data</h1>
+<h2>What never leaves your computer</h2>
+<ul><li><strong>The history</strong> stays in <code>%LOCALAPPDATA%\Nisaba\data\changes.db</code>. No server, no online account, no telemetry: even the reliability measurements stay local.</li><li><strong>The interface</strong> only listens on the local address <code>127.0.0.1</code>: it cannot be reached from the network. Other accounts on the computer cannot read your access token, so they cannot read your history.</li><li><strong>The AI</strong> runs on your computer (Ollama). The configured address must be local: a network address is refused at startup. The model only reads what you saw in the preview.</li><li><strong>Emails</strong> are sent by you, from your mail client. The agent knows no mail server and no password.</li><li><strong>Your repositories</strong> are read, never changed, and the agent never contacts Git servers (no <code>fetch</code>).</li></ul>
+<h2>What is recorded</h2>
+<table><thead><tr><th>Data</th><th>Content</th><th>Default duration</th></tr></thead><tbody><tr><td>Repositories</td><td>Path and name</td><td>As long as they exist</td></tr><tr><td>Repository states</td><td>Branch, latest commit, list of pending files with date and size</td><td>30 days (the latest is always kept)</td></tr><tr><td>Events</td><td>Type, file concerned; for commits: message, author (name), date</td><td>365 days</td></tr><tr><td>Risk analysis</td><td>Score, reasons, file names and line counts</td><td>With the event</td></tr><tr><td>Alerts</td><td>Rule, file or commit concerned, acknowledgement date</td><td>Open: always; acknowledged: 180 days</td></tr><tr><td>Scan cycles</td><td>Time, duration, number of failures</td><td>30 days</td></tr><tr><td>Reliability measurements</td><td>Agent sessions, repository health per hour, database size</td><td>90 days</td></tr><tr><td>Activity reports</td><td>Report text (draft and corrected version), fingerprint of what was sent to the model</td><td>90 days</td></tr><tr><td>Email addresses</td><td>Addresses used, per repository (if <code>digest.rememberRecipients</code>)</td><td>Until you remove them</td></tr><tr><td>Logs</td><td>Agent activity, errors</td><td>14 days</td></tr></tbody></table>
+<p><strong>Never recorded:</strong> the content of your files, diffs, secrets, the text sent to the model (only its fingerprint is kept). Only exception: while a report is being generated, the text to send to the model is kept so the job can resume after a restart, then erased as soon as it ends.</p>
+<h2>Retention periods</h2>
+<p>Once a day, the agent deletes what exceeds the durations of the <code>retention</code> section (see <a href="#04-configuration">Configuration</a>), then gives the freed space back to the disk. What remains useful is never deleted: the latest state of each repository, unacknowledged alerts and the events they concern.</p>
+<p>The <strong>Health &gt; Retention</strong> screen shows the effective durations, the number of rows per table and the date of the last purge.</p>
+<h2>Deleting your data</h2>
+<ul><li><strong>A remembered email address</strong>: the cross next to the suggestion, in a report's review screen.</li><li><strong>A report</strong>: the <em>Delete</em> button of the review screen.</li><li><strong>The whole history</strong>: uninstall with <code>-RemoveData</code> and confirm (see <a href="#01-installation">Installation</a>), or stop the agent and delete the <code>%LOCALAPPDATA%\Nisaba\data</code> folder. Backups (<code>data\backups</code>) and databases set aside (<code>data\changes-replaced-*.db</code>) are in that same folder.</li></ul>
+<h2>Good to know</h2>
+<ul><li>Reports contain the names of commit authors and a summary of their work. In some organizations, such monitoring must be presented to employee representatives or to the data protection officer: check before sharing reports that concern people other than yourself.</li><li>The <code>diagnostics.txt</code> and <code>report.txt</code> files and the logs contain the paths and names of your repositories.</li><li>The <code>ui-token</code> file gives access to your history: do not share it.</li></ul>
+</section>
+</main>
+</div>
+</body>
+</html>

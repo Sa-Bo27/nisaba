@@ -1,0 +1,224 @@
+// Thème « verre » : fond sombre profond, halos néon flous, panneaux translucides.
+// Aucune police téléchargée (CSP font-src 'self', fonctionnement hors ligne) : polices système.
+
+:root {
+  color-scheme: dark;
+
+  --bg-0: #04050d;
+  --bg-1: #0a0d1f;
+  --text: #e8ebf7;
+  --text-muted: #8e96b8;
+  --text-faint: #5d6488;
+
+  --cyan: #38e1ff;
+  --violet: #a07cff;
+  --magenta: #ff5fd2;
+  --green: #4ff2a9;
+  --amber: #ffc857;
+  --red: #ff6b81;
+  --slate: #9aa3c7;
+
+  --glass-bg: rgba(255, 255, 255, 0.065);
+  --glass-bg-strong: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-blur: 26px;
+  --radius: 20px;
+  --radius-sm: 12px;
+
+  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+
+  --glow-cyan: 0 0 24px rgba(56, 225, 255, 0.35);
+  --glow-violet: 0 0 24px rgba(160, 124, 255, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+// Halos de couleur derrière le verre : c'est eux que le flou des panneaux fait apparaître.
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8vmax;
+  z-index: -2;
+  background:
+    radial-gradient(30vmax 30vmax at 26% 24%, rgba(56, 225, 255, 0.4), transparent 62%),
+    radial-gradient(34vmax 34vmax at 78% 20%, rgba(160, 124, 255, 0.46), transparent 64%),
+    radial-gradient(30vmax 30vmax at 66% 82%, rgba(255, 95, 210, 0.3), transparent 62%),
+    radial-gradient(24vmax 24vmax at 22% 80%, rgba(79, 242, 169, 0.2), transparent 62%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-0) 60%);
+  filter: saturate(120%);
+  animation: drift 40s ease-in-out infinite alternate;
+}
+
+// Grille fine, estompée vers les bords : la touche « interface de contrôle ».
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-3vmax, 2vmax, 0) rotate(6deg);
+  }
+}
+
+// Panneau de verre réutilisable.
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+// Liseré lumineux en haut du panneau.
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56, 225, 255, 0.45), transparent 35%, transparent 65%, rgba(160, 124, 255, 0.45));
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+// Pastilles de type d'événement : une couleur par famille.
+.tone-commit { --tone: var(--violet); }
+.tone-branch { --tone: var(--cyan); }
+.tone-added { --tone: var(--green); }
+.tone-modified { --tone: var(--amber); }
+.tone-deleted { --tone: var(--red); }
+.tone-neutral { --tone: var(--slate); }
+.tone-conflict { --tone: var(--magenta); }
+.tone-clean { --tone: var(--green); }
+.tone-failure { --tone: var(--red); }
+.tone-baseline { --tone: var(--cyan); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--tone, var(--text));
+  background: color-mix(in srgb, var(--tone, var(--text)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone, var(--text)) 35%, transparent);
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone, var(--text));
+  box-shadow: 0 0 8px var(--tone, var(--text));
+}
+
+button,
+.button {
+  font: inherit;
+  color: var(--text);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+button:hover,
+.button:hover {
+  border-color: rgba(56, 225, 255, 0.5);
+  box-shadow: var(--glow-cyan);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--cyan);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+::selection {
+  background: rgba(56, 225, 255, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

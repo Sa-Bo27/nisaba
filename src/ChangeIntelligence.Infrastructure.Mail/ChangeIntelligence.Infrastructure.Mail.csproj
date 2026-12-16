@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Adaptateur email : écrit un brouillon .eml (RFC 5322 / MIME) que le client mail ouvre ; aucun envoi.
+    MimeKitLite : MimeKit sans S/MIME ni PGP, donc sans dépendance (pas de BouncyCastle). Version exacte.
+  -->
+  <ItemGroup>
+    <PackageReference Include="MimeKitLite" Version="4.18.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChangeIntelligence.Application\ChangeIntelligence.Application.csproj" />
+  </ItemGroup>
+
+</Project>

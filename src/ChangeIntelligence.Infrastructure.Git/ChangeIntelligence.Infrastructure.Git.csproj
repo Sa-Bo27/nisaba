@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Adaptateur : implémente les ports de la couche application avec la commande git. -->
+    <ProjectReference Include="..\ChangeIntelligence.Application\ChangeIntelligence.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ChangeIntelligence.Infrastructure.Git.Tests" />
+  </ItemGroup>
+
+</Project>

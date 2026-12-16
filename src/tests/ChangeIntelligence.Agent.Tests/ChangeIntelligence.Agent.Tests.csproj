@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.14" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Helper partagé avec les tests Git : dépôts temporaires. -->
+    <Compile Include="..\ChangeIntelligence.Infrastructure.Git.Tests\TempGitRepository.cs" Link="TempGitRepository.cs" />
+    <Compile Include="..\ChangeIntelligence.Infrastructure.Git.Tests\FakeGit.cs" Link="FakeGit.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- config.json créés par chaque version publiée (premier lancement) : une mise à jour doit les accepter. -->
+    <None Include="Configs\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ChangeIntelligence.Agent\ChangeIntelligence.Agent.csproj" />
+  </ItemGroup>
+
+</Project>

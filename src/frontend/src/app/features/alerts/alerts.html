@@ -1,0 +1,115 @@
+<header class="page-header">
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'alerts.title' | t }}</h1>
+  <p>{{ 'alerts.subtitle' | t }}</p>
+</header>
+
+<div class="filters">
+  <div class="segmented" role="radiogroup">
+    <button type="button" role="radio" [attr.aria-checked]="onlyOpen()" [class.selected]="onlyOpen()" (click)="onlyOpen.set(true)">
+      {{ 'alerts.open' | t }}
+    </button>
+    <button type="button" role="radio" [attr.aria-checked]="!onlyOpen()" [class.selected]="!onlyOpen()" (click)="onlyOpen.set(false)">
+      {{ 'alerts.all' | t }}
+    </button>
+  </div>
+  <select class="field" [attr.aria-label]="'alerts.severity' | t" [ngModel]="severity()" (ngModelChange)="severity.set($event)">
+    <option [ngValue]="null">{{ 'alerts.allSeverities' | t }}</option>
+    @for (value of allSeverities; track value) {
+      <option [ngValue]="value">{{ 'severity.' + value | t }}</option>
+    }
+  </select>
+  <select class="field" [attr.aria-label]="'alerts.rule' | t" [ngModel]="rule()" (ngModelChange)="rule.set($event)">
+    <option [ngValue]="null">{{ 'alerts.allRules' | t }}</option>
+    @for (value of allRules; track value) {
+      <option [ngValue]="value">{{ 'rule.' + value + '.title' | t }}</option>
+    }
+  </select>
+  @if (hasOpen()) {
+    <button type="button" class="ack-all" (click)="acknowledgeAll()">{{ 'alerts.acknowledgeAll' | t }}</button>
+  }
+</div>
+
+<div class="columns">
+  <section class="panel glass" [class.refreshing]="loading() && alerts() !== null">
+    @if (alerts(); as list) {
+      @if (list.length === 0) {
+        <p class="all-clear">
+          <span class="check" aria-hidden="true">✓</span>
+          {{ (onlyOpen() && !severity() && !rule() ? 'alerts.none' : 'alerts.noneForFilters') | t }}
+        </p>
+      }
+      <app-alert-list [alerts]="list" (acknowledge)="acknowledge($event)" />
+      @if (nextBefore() !== null) {
+        <div class="load-more">
+          <button type="button" [disabled]="loading()" (click)="loadMore()">{{ 'common.loadMore' | t }}</button>
+        </div>
+      }
+    } @else {
+      <p class="empty">{{ 'common.loading' | t }}</p>
+    }
+  </section>
+
+  <aside class="panel glass rules">
+    <h2>{{ 'alerts.rulesTitle' | t }}</h2>
+    <p class="panel-subtitle">{{ 'alerts.rulesHint' | t }}</p>
+    @if (rules(); as r) {
+      <dl>
+        <div class="rule">
+          <dt>
+            <span>{{ 'rule.protectedBranchCommit.title' | t }}</span>
+            <span class="state" [class.on]="r.protectedBranchesEnabled">{{ (r.protectedBranchesEnabled ? 'alerts.enabled' : 'alerts.disabled') | t }}</span>
+          </dt>
+          <dd>
+            {{ 'rule.protectedBranchCommit.description' | t }}
+            <span class="chips">
+              @for (branch of r.protectedBranches; track branch) {
+                <code>{{ branch }}</code>
+              }
+            </span>
+          </dd>
+        </div>
+        <div class="rule">
+          <dt>
+            <span>{{ 'rule.sensitiveFile.title' | t }}</span>
+            <span class="state" [class.on]="r.sensitiveFilesEnabled">{{ (r.sensitiveFilesEnabled ? 'alerts.enabled' : 'alerts.disabled') | t }}</span>
+          </dt>
+          <dd>
+            {{ 'rule.sensitiveFile.description' | t }}
+            <span class="chips">
+              @for (pattern of r.sensitivePatterns; track pattern) {
+                <code>{{ pattern }}</code>
+              }
+            </span>
+          </dd>
+        </div>
+        <div class="rule">
+          <dt>
+            <span>{{ 'rule.highRiskChange.title' | t }}</span>
+            <span class="state" [class.on]="r.highRiskEnabled">{{ (r.highRiskEnabled ? 'alerts.enabled' : 'alerts.disabled') | t }}</span>
+          </dt>
+          <dd>
+            {{ 'rule.highRiskChange.description' | t }}
+            @if (highThreshold(); as threshold) {
+              (≥ {{ threshold }}/100)
+            }
+          </dd>
+        </div>
+        <div class="rule">
+          <dt>
+            <span>{{ 'rule.mergeConflict.title' | t }}</span>
+            <span class="state" [class.on]="r.mergeConflictsEnabled">{{ (r.mergeConflictsEnabled ? 'alerts.enabled' : 'alerts.disabled') | t }}</span>
+          </dt>
+          <dd>{{ 'rule.mergeConflict.description' | t }}</dd>
+        </div>
+        <div class="rule">
+          <dt>
+            <span>{{ 'rule.collectionFailing.title' | t }}</span>
+            <span class="state" [class.on]="r.collectionFailuresEnabled">{{ (r.collectionFailuresEnabled ? 'alerts.enabled' : 'alerts.disabled') | t }}</span>
+          </dt>
+          <dd>{{ 'rule.collectionFailing.description' | t }}, {{ 'alerts.afterMinutes' | t: { minutes: r.collectionFailureMinutes } }}</dd>
+        </div>
+      </dl>
+    }
+  </aside>
+</div>

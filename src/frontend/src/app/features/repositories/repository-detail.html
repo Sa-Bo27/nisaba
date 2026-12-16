@@ -1,0 +1,103 @@
+<a routerLink="/repositories" class="back">← {{ 'common.back' | t }}</a>
+
+@if (notFound()) {
+  <p class="empty glass">{{ 'repositories.notFound' | t }}</p>
+}
+
+@if (detail(); as d) {
+  <header class="page-header">
+    <div class="eyebrow">{{ 'repositories.title' | t }}</div>
+    <h1>{{ d.repository.displayName }}</h1>
+    <p class="mono path">{{ d.repository.path }}</p>
+    @if (agent.status()?.ai?.enabled) {
+      <a class="button report-link" routerLink="/reports" [queryParams]="{ repositoryId: d.repository.id }">{{ 'reports.includeInReport' | t }}</a>
+    }
+  </header>
+
+  @if (!d.repository.isMonitored) {
+    <p class="notice glass">{{ 'repositories.unmonitored' | t }}</p>
+  }
+
+  <section class="facts glass">
+    <div>
+      <div class="eyebrow">{{ 'repositories.branch' | t }}</div>
+      <div class="fact mono branch">{{ d.repository.isDetached ? ('dashboard.detached' | t) : (d.repository.branch ?? '—') }}</div>
+    </div>
+    <div>
+      <div class="eyebrow">{{ 'repositories.headCommit' | t }}</div>
+      <div class="fact mono" [title]="d.repository.headCommit ?? ''">{{ d.repository.headCommit ?? ('dashboard.noCommit' | t) }}</div>
+    </div>
+    <div>
+      <div class="eyebrow">{{ 'repositories.firstSeen' | t }}</div>
+      <div class="fact" [title]="i18n.dateTime(d.repository.firstSeenUtc)">{{ i18n.relative(d.repository.firstSeenUtc, agent.now()) }}</div>
+    </div>
+    <div>
+      <div class="eyebrow">{{ 'repositories.lastSeen' | t }}</div>
+      <div class="fact" [title]="i18n.dateTime(d.repository.lastSeenUtc)">{{ i18n.relative(d.repository.lastSeenUtc, agent.now()) }}</div>
+    </div>
+    <div>
+      <div class="eyebrow">{{ 'nav.events' | t }}</div>
+      <div class="fact">{{ i18n.plural('repositories.events', d.repository.eventCount) }}</div>
+    </div>
+  </section>
+
+  @if (d.risk && d.entries.length > 0) {
+    <section class="panel glass risk">
+      <h2>{{ 'risk.workingTreeTitle' | t }}</h2>
+      <app-risk-panel [risk]="d.risk" [thresholds]="thresholds()" />
+    </section>
+  }
+
+  <div class="columns">
+    <section class="panel glass">
+      <h2>{{ 'repositories.status' | t }}</h2>
+      <p class="panel-subtitle">{{ 'repositories.statusCount' | t: { count: d.entries.length } }}</p>
+      @if (d.entries.length === 0) {
+        <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'repositories.cleanTree' | t }}</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'repositories.kind' | t }}</th>
+              <th scope="col">{{ 'repositories.file' | t }}</th>
+              <th scope="col" class="numeric">{{ 'repositories.size' | t }}</th>
+              <th scope="col" class="numeric">{{ 'repositories.modified' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of d.entries; track entry.path) {
+              <tr>
+                <td><span [class]="'badge ' + kindTone(entry.kind)">{{ 'kind.' + entry.kind | t }}</span></td>
+                <td class="mono file" [title]="entry.path">
+                  @if (entry.originalPath) {
+                    <span class="muted">{{ entry.originalPath }} → </span>
+                  }
+                  {{ entry.path }}
+                </td>
+                <td class="numeric mono">{{ entry.fingerprint ? i18n.bytes(entry.fingerprint.size) : '—' }}</td>
+                <td class="numeric muted">
+                  {{ entry.fingerprint ? i18n.relative(entry.fingerprint.lastWriteUtc, agent.now()) : '—' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="panel glass">
+      <h2>{{ 'repositories.history' | t }}</h2>
+      <p class="panel-subtitle">{{ 'events.shown' | t: { count: events().length } }}</p>
+      <app-event-timeline [events]="events()" [showRepository]="false" [groupByDay]="true" />
+      <div class="load-more">
+        @if (nextBefore() !== null) {
+          <button type="button" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ (loadingMore() ? 'common.loading' : 'common.loadMore') | t }}
+          </button>
+        } @else if (events().length > 0) {
+          {{ 'common.endOfList' | t }}
+        }
+      </div>
+    </section>
+  </div>
+}

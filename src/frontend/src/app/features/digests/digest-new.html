@@ -1,0 +1,165 @@
+<section class="panel glass">
+  <h2>{{ 'reports.newTitle' | t }}</h2>
+  <p class="panel-subtitle">{{ 'reports.newHint' | t: { model: model() } }}</p>
+
+  @if (job(); as current) {
+    <div class="progress" role="status" aria-live="polite">
+      <div class="progress-head">
+        <strong>{{ 'reports.job.' + current.state | t }}</strong>
+        @if (running()) {
+          <button type="button" (click)="cancel()">{{ 'reports.cancel' | t }}</button>
+        } @else {
+          <button type="button" (click)="reset()">{{ 'reports.newReport' | t }}</button>
+        }
+      </div>
+      <ul class="steps">
+        @for (step of current.steps; track step.repositoryId) {
+          <li [class]="'step step-' + step.state">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="name">{{ stepName(step.name, step.repositoryId) }}</span>
+            <span class="state">{{ stepState(step.state) | t }}@if (step.durationMs > 0) { · {{ i18n.duration(step.durationMs / 1000) }} }</span>
+            @if (step.error) {
+              <span class="step-error">{{ step.error }}</span>
+            }
+          </li>
+        }
+      </ul>
+      @if (current.error) {
+        <p class="error" role="alert">{{ current.error }}</p>
+      }
+      @if (running()) {
+        <p class="muted small">{{ 'reports.backgroundHint' | t }}</p>
+      }
+    </div>
+  } @else {
+    <div class="form">
+      <div class="field-group">
+        <span class="group-label">{{ 'common.period' | t }}</span>
+        <div class="segmented" role="radiogroup" [attr.aria-label]="'common.period' | t">
+          @for (option of presets(); track option) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="preset() === option"
+              [class.selected]="preset() === option"
+              (click)="preset.set(option); changed()"
+            >
+              {{ presetLabel(option) }}
+            </button>
+          }
+        </div>
+        @if (preset() === 'custom') {
+          <div class="dates">
+            <label>{{ 'reports.from' | t }} <input class="field" type="date" [ngModel]="customFrom()" (ngModelChange)="customFrom.set($event); changed()" /></label>
+            <label>{{ 'reports.until' | t }} <input class="field" type="date" [ngModel]="customTo()" (ngModelChange)="customTo.set($event); changed()" /></label>
+          </div>
+          @if (periodError(); as key) {
+            <p class="error">{{ key | t }}</p>
+          }
+        }
+      </div>
+
+      <div class="field-group">
+        <div class="group-head">
+          <span class="group-label">{{ 'reports.repositories' | t }}</span>
+          <button type="button" class="link" (click)="selectAll()">{{ 'reports.selectAll' | t }}</button>
+        </div>
+        @if (repositories(); as list) {
+          @if (list.length === 0) {
+            <p class="muted">{{ 'reports.noRepositories' | t }}</p>
+          }
+          <div class="repos">
+            @for (repository of list; track repository.id) {
+              <label class="repo" [class.checked]="selected().has(repository.id)">
+                <input type="checkbox" [checked]="selected().has(repository.id)" (change)="toggle(repository.id)" />
+                <span class="repo-name">{{ repository.displayName }}</span>
+                <span class="repo-path mono">{{ repository.path }}</span>
+              </label>
+            }
+          </div>
+        } @else {
+          <p class="muted">{{ 'common.loading' | t }}</p>
+        }
+      </div>
+
+      <div class="field-group">
+        <span class="group-label" id="report-language">{{ 'reports.language' | t }}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="report-language">
+          @for (option of languages; track option.value) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="language() === option.value"
+              [class.selected]="language() === option.value"
+              (click)="language.set(option.value); changed()"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+        <p class="muted small">{{ 'reports.languageHint' | t }}</p>
+      </div>
+
+      <div class="options">
+        <label class="toggle">
+          <input type="checkbox" [ngModel]="includeCode()" (ngModelChange)="includeCode.set($event); changed()" />
+          {{ 'reports.includeCode' | t }}
+        </label>
+      </div>
+      <p class="muted small">{{ (includeCode() ? 'reports.includeCodeOn' : 'reports.includeCodeOff') | t }}</p>
+
+      <div class="actions">
+        <button type="button" class="primary" [disabled]="!canPreview()" (click)="loadPreview()">{{ 'reports.preview' | t }}</button>
+      </div>
+    </div>
+
+    @if (preview(); as p) {
+      <div class="preview">
+        <h3>{{ 'reports.previewTitle' | t }}</h3>
+        <p class="muted small">{{ 'reports.previewHint' | t: { model: p.model, size: bytes(p.totalBytes) } }}</p>
+        @if (p.repositories.length === 0) {
+          <p class="error">{{ 'reports.noActivity' | t }}</p>
+        }
+        @for (repository of p.repositories; track repository.repositoryId) {
+          <details class="preview-repo">
+            <summary>
+              <strong>{{ repository.repositoryName }}</strong>
+              <span class="muted">{{ stats(repository.statistics) }}</span>
+              @if (p.request.includeCode) {
+                <span class="code-size">{{ 'reports.codeIncluded' | t: { size: bytes(repository.codeBytes) } }}</span>
+              }
+            </summary>
+            @if (repository.codeUnavailable) {
+              <p class="error small">{{ 'reports.codeUnavailable' | t }}</p>
+            }
+            @if (repository.excluded.length > 0) {
+              <div class="excluded">
+                <span class="muted small">{{ 'reports.excludedTitle' | t }}</span>
+                <ul>
+                  @for (file of repository.excluded; track file.path) {
+                    <li><code>{{ file.path }}</code> — {{ 'reports.exclusion.' + file.reason | t }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            <pre class="prompt">{{ repository.text }}</pre>
+          </details>
+        }
+        @if (p.emptyRepositories.length > 0) {
+          <p class="muted small">{{ 'reports.emptyRepositories' | t: { names: p.emptyRepositories.join(', ') } }}</p>
+        }
+        @if (p.overviewPlanned) {
+          <p class="muted small">{{ 'reports.overviewPlanned' | t }}</p>
+        }
+        <div class="actions">
+          <button type="button" (click)="changed()">{{ 'reports.cancel' | t }}</button>
+          <button type="button" class="primary" [disabled]="busy() || p.repositories.length === 0" (click)="generate()">{{ 'reports.generate' | t }}</button>
+        </div>
+      </div>
+    }
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

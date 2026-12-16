@@ -1,0 +1,66 @@
+<header class="page-header">
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'events.title' | t }}</h1>
+  <p>{{ 'events.subtitle' | t }}</p>
+</header>
+
+<div class="filters">
+  <app-period-picker [(value)]="hours" />
+  <select
+    class="field"
+    [attr.aria-label]="'events.repository' | t"
+    [ngModel]="repositoryId()"
+    (ngModelChange)="repositoryId.set($event)"
+  >
+    <option [ngValue]="null">{{ 'events.allRepositories' | t }}</option>
+    @for (repo of repositories(); track repo.id) {
+      <option [ngValue]="repo.id">{{ repo.displayName }}</option>
+    }
+  </select>
+  <input
+    class="field search"
+    type="search"
+    [placeholder]="'events.search' | t"
+    [attr.aria-label]="'events.search' | t"
+    [ngModel]="searchInput()"
+    (ngModelChange)="searchInput.set($event)"
+  />
+</div>
+
+<div class="types" role="group" [attr.aria-label]="'events.types' | t">
+  @for (type of allTypes; track type) {
+    <button
+      type="button"
+      [class]="'chip ' + eventTone(type)"
+      [class.selected]="types().has(type)"
+      [attr.aria-pressed]="types().has(type)"
+      (click)="toggleType(type)"
+    >
+      {{ 'eventType.' + type | t }}
+    </button>
+  }
+  @if (types().size > 0 || repositoryId() !== null || searchInput()) {
+    <button type="button" class="clear" (click)="clearFilters()">{{ 'common.clear' | t }}</button>
+  }
+</div>
+
+<section class="panel glass" [class.refreshing]="loading() && nextBefore() === null && events() !== null">
+  @if (events(); as list) {
+    <p class="panel-subtitle">{{ 'events.shown' | t: { count: i18n.number(list.length) } }}</p>
+    @if (list.length === 0) {
+      <p class="empty">{{ 'common.noResults' | t }}</p>
+    }
+    <app-event-timeline [events]="list" [groupByDay]="true" />
+    <div class="load-more" #sentinel>
+      @if (nextBefore() !== null) {
+        <button type="button" [disabled]="loading()" (click)="loadMore()">
+          {{ (loading() ? 'common.loading' : 'common.loadMore') | t }}
+        </button>
+      } @else if (list.length > 0) {
+        {{ 'common.endOfList' | t }}
+      }
+    </div>
+  } @else {
+    <p class="empty">{{ 'common.loading' | t }}</p>
+  }
+</section>

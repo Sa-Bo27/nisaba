@@ -1,0 +1,66 @@
+<header class="page-header">
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'repositories.title' | t }}</h1>
+  <p>{{ 'repositories.subtitle' | t: { count: repositories()?.length ?? 0 } }}</p>
+</header>
+
+<div class="filters">
+  <input
+    class="field search"
+    type="search"
+    [placeholder]="'repositories.search' | t"
+    [attr.aria-label]="'repositories.search' | t"
+    [ngModel]="search()"
+    (ngModelChange)="search.set($event)"
+  />
+  <label class="toggle">
+    <input type="checkbox" [ngModel]="onlyMonitored()" (ngModelChange)="onlyMonitored.set($event)" />
+    {{ 'repositories.onlyMonitored' | t }}
+  </label>
+  <label class="toggle" for="repository-sort">{{ 'repositories.sortBy' | t }}</label>
+  <select id="repository-sort" class="field" [attr.aria-label]="'repositories.sortBy' | t" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+    <option value="activity">{{ 'repositories.sortActivity' | t }}</option>
+    <option value="name">{{ 'repositories.sortName' | t }}</option>
+    <option value="pending">{{ 'repositories.sortPending' | t }}</option>
+  </select>
+</div>
+
+@if (repositories() === null) {
+  <p class="empty">{{ 'common.loading' | t }}</p>
+} @else if (visible().length === 0) {
+  <p class="empty glass">{{ 'common.noResults' | t }}</p>
+}
+
+<div class="cards">
+  @for (repo of visible(); track repo.id) {
+    <a class="card glass" [routerLink]="['/repositories', repo.id]" [class.unmonitored]="!repo.isMonitored">
+      <div class="card-head">
+        <span class="name">{{ repo.displayName }}</span>
+        @if (repo.pendingChanges > 0) {
+          <span class="pending">{{ repo.pendingChanges }}</span>
+        } @else {
+          <span class="clean">{{ 'dashboard.clean' | t }}</span>
+        }
+      </div>
+      <div class="path mono" [title]="repo.path">{{ repo.path }}</div>
+
+      @if (repo.pendingChanges > 0 && repo.pendingRiskLevel && repo.pendingRiskScore !== null) {
+        <div class="risk"><app-risk-badge [level]="repo.pendingRiskLevel" [score]="repo.pendingRiskScore" /></div>
+      }
+      <div class="ref mono">
+        <span class="branch">{{ repo.isDetached ? ('dashboard.detached' | t) : (repo.branch ?? '—') }}</span>
+        <span class="sha">{{ repo.headCommit ? shortSha(repo.headCommit) : ('dashboard.noCommit' | t) }}</span>
+      </div>
+
+      <div class="card-foot">
+        @if (repo.lastEventType && repo.lastEventUtc) {
+          <span class="badge" [class]="'badge ' + eventTone(repo.lastEventType)">{{ 'eventType.' + repo.lastEventType | t }}</span>
+          <span class="muted when">{{ i18n.relative(repo.lastEventUtc, agent.now()) }}</span>
+        } @else {
+          <span class="muted">{{ 'repositories.lastEvent' | t }} — {{ 'repositories.never' | t }}</span>
+        }
+        <span class="count muted">{{ i18n.plural('repositories.events', repo.eventCount) }}</span>
+      </div>
+    </a>
+  }
+</div>

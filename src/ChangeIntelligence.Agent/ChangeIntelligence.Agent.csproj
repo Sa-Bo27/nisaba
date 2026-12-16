@@ -1,0 +1,83 @@
+<!-- SDK Web : l'agent sert aussi l'interface locale (API minimale + fichiers Angular) sur 127.0.0.1. -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Agent discret : pas de thread de GC en arrière-plan, pas de données ICU (aucun formatage dépendant de la culture). -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Agent auto-hébergé (Kestrel), jamais sous IIS : pas de web.config dans le paquet. -->
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+    <UserSecretsId>dotnet-ChangeIntelligence.Agent-60ba8f84-f3cf-42bc-883e-c9607a831d54</UserSecretsId>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>1.1.0</Version>
+    <Product>Nisaba</Product>
+    <!-- Nom visible du produit (D33) : Nisaba.exe ; les projets et namespaces gardent ChangeIntelligence.*. -->
+    <AssemblyName>Nisaba</AssemblyName>
+    <Description>Agent local de surveillance des dépôts Git, en lecture seule.</Description>
+  </PropertyGroup>
+
+  <!-- Sous Windows : application sans console, aucune fenêtre n'apparaît au démarrage de session. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+  </ItemGroup>
+
+  <!-- Hôte : assemble la couche application et ses adaptateurs (composition), sert l'API et l'interface. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChangeIntelligence.Application\ChangeIntelligence.Application.csproj" />
+    <ProjectReference Include="..\ChangeIntelligence.Infrastructure.Git\ChangeIntelligence.Infrastructure.Git.csproj" />
+    <ProjectReference Include="..\ChangeIntelligence.Infrastructure.Persistence\ChangeIntelligence.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\ChangeIntelligence.Infrastructure.Ai\ChangeIntelligence.Infrastructure.Ai.csproj" />
+    <ProjectReference Include="..\ChangeIntelligence.Infrastructure.Mail\ChangeIntelligence.Infrastructure.Mail.csproj" />
+  </ItemGroup>
+
+  <!--
+    Interface Angular (../frontend) servie depuis wwwroot, à côté de l'exécutable.
+    - build / run : copie le dernier build de l'interface s'il existe (rapide, sans npm) ;
+    - publish     : construit l'interface (npm ci + npm run build) puis l'inclut au paquet.
+    -p:BuildFrontend=false publie avec le build déjà présent (ex. la CI, qui l'a construit et testé avant).
+  -->
+  <PropertyGroup>
+    <FrontendDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../frontend'))</FrontendDirectory>
+    <FrontendDist>$(FrontendDirectory)/dist/change-intelligence-ui/browser</FrontendDist>
+    <BuildFrontend Condition="'$(BuildFrontend)' == ''">true</BuildFrontend>
+  </PropertyGroup>
+
+  <Target Name="BuildFrontendForPublish" BeforeTargets="PrepareForPublish" Condition="'$(BuildFrontend)' == 'true'">
+    <Exec Command="npm --version" StandardOutputImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="NpmExitCode" />
+    </Exec>
+    <Error Condition="'$(NpmExitCode)' != '0'" Text="Node.js / npm est requis pour publier l'agent avec son interface (https://nodejs.org), ou publiez avec -p:BuildFrontend=false après avoir construit l'interface." />
+    <!-- Sans les scripts d'installation des dépendances : un paquet npm compromis ne s'exécute pas pendant la publication. -->
+    <Exec Command="npm ci --ignore-scripts --no-audit --no-fund" WorkingDirectory="$(FrontendDirectory)" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDirectory)" />
+  </Target>
+
+  <Target Name="CopyFrontendToOutput" AfterTargets="Build" Condition="Exists('$(FrontendDist)/index.html')">
+    <ItemGroup>
+      <FrontendFile Include="$(FrontendDist)/**/*" />
+    </ItemGroup>
+    <!-- Les noms de fichiers changent à chaque build (empreintes) : on repart d'un dossier vide. -->
+    <RemoveDir Directories="$(OutDir)wwwroot" />
+    <Copy SourceFiles="@(FrontendFile)" DestinationFiles="@(FrontendFile->'$(OutDir)wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" />
+  </Target>
+
+  <Target Name="CopyFrontendToPublish" AfterTargets="Publish">
+    <Error Condition="!Exists('$(FrontendDist)/index.html')" Text="Interface absente ($(FrontendDist)) : construisez-la (npm run build) ou publiez sans -p:BuildFrontend=false." />
+    <ItemGroup>
+      <PublishedFrontendFile Include="$(FrontendDist)/**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PublishDir)wwwroot" />
+    <Copy SourceFiles="@(PublishedFrontendFile)" DestinationFiles="@(PublishedFrontendFile->'$(PublishDir)wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

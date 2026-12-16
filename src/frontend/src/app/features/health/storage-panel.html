@@ -1,0 +1,48 @@
+@if (info(); as s) {
+  <div class="row">
+    <section class="panel glass">
+      <h2>{{ 'storage.title' | t }}</h2>
+      <p class="panel-subtitle">{{ 'storage.subtitle' | t }}</p>
+      <dl class="volumes">
+        @for (row of rows; track row.key) {
+          <dt>{{ row.label | t }}</dt>
+          <dd>{{ days(s.policy[row.key]) }}</dd>
+        }
+        <dt>{{ 'storage.logs' | t }}</dt>
+        <dd>{{ days(s.logDays) }}</dd>
+      </dl>
+      <p class="muted">{{ 'storage.kept' | t }}</p>
+    </section>
+
+    <section class="panel glass">
+      <h2>{{ 'storage.contentTitle' | t }}</h2>
+      <p class="panel-subtitle">
+        {{ 'health.database' | t }} {{ i18n.bytes(s.volumes.databaseBytes) }} · {{ 'health.logs' | t }} {{ i18n.bytes(s.volumes.logBytes) }}
+      </p>
+      <ul class="list">
+        @for (table of s.tables; track table.table) {
+          <li>
+            <span class="mono">{{ table.table }}</span>
+            <span class="strong">{{ i18n.number(table.rows) }}</span>
+          </li>
+        }
+      </ul>
+      @if (s.lastPurge; as purge) {
+        <p class="muted">
+          {{ 'storage.lastPurge' | t: { date: i18n.time(purge.atUtc, true), count: i18n.number(purge.total) } }}
+          @if (purge.total > 0) {
+            ({{ deletedLine(purge.deleted) }})
+          }
+          @if (purge.failed) {
+            <span class="badge tone-failure">{{ 'storage.purgeFailed' | t }}</span>
+          }
+        </p>
+      } @else {
+        <p class="muted">{{ 'storage.noPurgeYet' | t }}</p>
+      }
+      @if (s.nextPurgeUtc) {
+        <p class="muted">{{ 'storage.nextPurge' | t: { date: i18n.time(s.nextPurgeUtc, true) } }}</p>
+      }
+    </section>
+  </div>
+}

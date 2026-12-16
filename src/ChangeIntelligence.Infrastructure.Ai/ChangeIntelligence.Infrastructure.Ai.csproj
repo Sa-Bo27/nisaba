@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Adaptateur IA : implémente IDigestPipeline avec Microsoft Agent Framework (agents + workflows) et un modèle
+    Ollama local. Seul projet à dépendre de ces paquets : le domaine et la couche application n'en savent rien.
+    Versions exactes (fichier de verrouillage) ; agents sans outils, connexion limitée à la boucle locale.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChangeIntelligence.Application\ChangeIntelligence.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" Version="1.26.0" />
+    <PackageReference Include="Microsoft.Agents.AI.Workflows" Version="1.26.0" />
+    <PackageReference Include="OllamaSharp" Version="5.5.0" />
+  </ItemGroup>
+
+</Project>

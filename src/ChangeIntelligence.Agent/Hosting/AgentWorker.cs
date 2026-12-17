@@ -18,7 +18,8 @@ public sealed class AgentWorker(
     ILogger<AgentWorker> logger,
     AgentState? state = null,
     IReliabilityStore? reliability = null,
-    AgentPaths? paths = null) : BackgroundService
+    AgentPaths? paths = null,
+    HistoryImporter? historyImporter = null) : BackgroundService
 {
     /// <summary>Le battement de session est écrit au plus une fois par minute, pas à chaque cycle.</summary>
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromMinutes(1);
@@ -67,6 +68,8 @@ public sealed class AgentWorker(
                     // Une erreur de cycle (ex. base verrouillée) ne doit pas arrêter l'agent.
                     logger.LogError(ex, "Cycle de scan en échec ; nouvel essai au prochain cycle");
                 }
+
+                await ImportHistoryAsync(repositories, stoppingToken).ConfigureAwait(false);
             }
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
         }
@@ -176,6 +179,28 @@ public sealed class AgentWorker(
             "{Repositories} dépôt(s), dernier cycle {Duration:0} ms",
             usage.WorkingSetMb, usage.ManagedHeapMb, usage.TotalCpu.TotalSeconds, usage.ThreadCount, repositoryCount,
             lastRun is null ? 0 : (lastRun.FinishedAtUtc - lastRun.StartedAtUtc).TotalMilliseconds);
+    }
+
+    /// <summary>
+    /// Import de l'historique Git (D35) : un dépôt par cycle, parmi ceux que la surveillance a déjà acceptés.
+    /// Un échec (base verrouillée, Git trop lent) est journalisé et réessayé au cycle suivant, sans arrêter l'agent.
+    /// </summary>
+    private async Task ImportHistoryAsync(IReadOnlyList<RepositoryIdentity> repositories, CancellationToken cancellationToken)
+    {
+        if (historyImporter is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var healthy = repositories.Select(r => r.Path).Where(monitor.IsHealthy).ToList();
+            await historyImporter.ImportNextAsync(healthy, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Import de l'historique Git en échec ; nouvel essai au prochain cycle");
+        }
     }
 
     private async Task<IReadOnlyList<RepositoryIdentity>> DiscoverAsync(CancellationToken cancellationToken)

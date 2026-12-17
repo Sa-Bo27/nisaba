@@ -62,9 +62,12 @@ public static class AgentApplication
         builder.Services.AddSingleton<IChangeHistory>(store);
         builder.Services.AddSingleton<IReliabilityStore>(store);
         builder.Services.AddSingleton<IRetentionStore>(store);
+        builder.Services.AddSingleton<IHistoryImportStore>(store);
         builder.Services.AddSingleton(options.ToRetentionPolicy());
         builder.Services.AddSingleton<RetentionService>();
         builder.Services.AddSingleton<RepositoryMonitor>();
+        builder.Services.AddSingleton(options.History.ToSettings());
+        builder.Services.AddSingleton<HistoryImporter>();
         AddDigests(builder.Services, paths, options, store);
         if (includeWorker)
         {

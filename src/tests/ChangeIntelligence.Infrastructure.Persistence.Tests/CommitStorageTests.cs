@@ -85,6 +85,7 @@ public sealed class CommitStorageTests : IAsyncLifetime
             await using var command = connection.CreateCommand();
             // Tout ce que les migrations 002 à 008 ont ajouté disparaît : la base redevient une v1.
             command.CommandText = """
+                ALTER TABLE Repository DROP COLUMN HistoryImportedAtUtc;
                 DROP TABLE StorageSample;
                 DROP TABLE RepositoryHealthHour;
                 DROP TABLE AgentSession;

@@ -513,3 +513,23 @@ et chacun doit pouvoir le vérifier.
 - **Release** : un job par paquet (le paquet macOS est construit sur un runner macOS), puis un job `release` qui
   calcule un seul `SHA256SUMS.txt`, signe l'attestation des deux archives et de leurs exécutables, et crée la Release.
 - Apple Mail ignore `X-Unsent` : le guide indique *Message > Renvoyer* (⇧⌘D), qui ouvre un brouillon modifiable.
+
+## D35 — Import de l'historique Git au premier passage (v1.3.0) (2026-12-17)
+- **Problème** : l'agent n'enregistrait que ce qu'il voyait arriver. Après l'installation, un rapport sur la semaine
+  ou le mois passés était vide : le premier usage décevait.
+- **Import une fois par dépôt** : après chaque cycle d'examen, l'agent importe l'historique d'**un** dépôt en attente
+  (colonne `Repository.HistoryImportedAtUtc`, migration **009** ; NULL = à importer). Un seul dépôt par cycle : le
+  démarrage reste discret même avec beaucoup de dépôts. Les dépôts déjà suivis avant la mise à jour sont importés
+  aussi. Seuls les dépôts acceptés par la surveillance (`RepositoryMonitor.IsHealthy` : collectés avec succès, donc
+  passés par `RepositoryGuard`) sont lus.
+- **Une commande Git en lecture seule** : `git log --branches HEAD --since=<date> -n <max>` (format fixe avec les
+  parents, `--no-mailmap`, `--no-show-signature`), dans la liste blanche `GitCommand.CommitHistory`. La date est
+  produite par le code. Puis une commande `diff --numstat` par commit pour le risque, comme pour un commit vu arriver.
+- **Événements** : un `NewCommit` par commit, **daté de sa date d'auteur** (les rapports filtrent par date de
+  détection), résumé « Importé de l'historique Git : <objet> », `BeforeValue` = premier parent, `AfterValue` = commit :
+  la lecture du code pour un rapport fonctionne comme pour un commit vu arriver. Aucune alerte (faits passés), pas de
+  bonus « branche protégée » (inconnu après coup). Les commits déjà enregistrés ne sont pas réimportés.
+- **Tous les auteurs**, comme la capture en direct : un rapport décrit l'activité du dépôt.
+- **Configuration** : section `history`, `importDays` (90 par défaut, la plus longue période d'un rapport ; 0 = pas
+  d'import ; au plus `retention.eventDays`, sinon les commits seraient aussitôt purgés) et `maxCommits` (500).
+- Historique illisible (dépôt sans commit) : le dépôt reste en attente, nouvel essai au prochain démarrage.

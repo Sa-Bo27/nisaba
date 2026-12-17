@@ -37,7 +37,7 @@ public sealed class DatabaseBackupTests : IDisposable
         await store.SaveObservationAsync(Repo, null,
             [new ChangeEvent(Repo, DateTimeOffset.UtcNow, EventType.FileModified, "Modifié", null, "Modified", "a.txt")], CancellationToken.None);
         SqliteChangeStore.ReleaseAllConnections();
-        await ExecuteAsync(DatabasePath, "DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;");
+        await ExecuteAsync(DatabasePath, "ALTER TABLE Repository DROP COLUMN HistoryImportedAtUtc; DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;");
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class DatabaseBackupTests : IDisposable
             SqliteChangeStore.ReleaseAllConnections();
             if (File.Exists(DatabasePath))
             {
-                await ExecuteAsync(DatabasePath, "DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;");
+                await ExecuteAsync(DatabasePath, "ALTER TABLE Repository DROP COLUMN HistoryImportedAtUtc; DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;");
             }
             else
             {

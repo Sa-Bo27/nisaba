@@ -79,7 +79,9 @@ Options : `-NoStart` installe sans lancer l'agent (il démarrera à la prochaine
 
 Ouvrez **menu Démarrer > Nisaba**. Votre navigateur affiche le tableau de bord. Au premier
 passage, chaque dépôt trouvé apparaît avec un événement « Première observation » : c'est l'état de départ,
-les changements suivants seront comparés à lui.
+les changements suivants seront comparés à lui. Dans les minutes qui suivent, l'agent importe aussi
+les commits des 90 derniers jours de chaque dépôt (un dépôt toutes les 20 secondes) : vous pouvez préparer un rapport
+sur les semaines passées dès l'installation.
 
 Si un dépôt manque, il se trouve sans doute hors des dossiers surveillés : ajoutez son dossier parent à `roots`
 dans la configuration (voir [Configuration](04-configuration.md)), puis redémarrez l'agent.

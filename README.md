@@ -78,7 +78,7 @@ package. See [Installing on a Mac](src/docs/guide/en/01-installation.md).
 
 ## Status
 
-**v1.2.0.** Validated by a 4-day pilot (10 repositories, 3,796 scan cycles, no failures or
+**v1.3.0.** Validated by a 4-day pilot (10 repositories, 3,796 scan cycles, no failures or
 duplicates). On Windows and on macOS, install, update, rollback, single instance, web interface and
 uninstall are tested in CI on every commit. Starting at login has not yet been checked on a real
 Windows machine with a standard (non-admin) account. macOS: Apple Silicon only.
@@ -254,7 +254,7 @@ rolls back and uninstalls it (`scripts/macos/test-install.sh` on macOS); those p
 **Releasing.** Set `<Version>` in `ChangeIntelligence.Agent.csproj`, then push a matching tag:
 
 ```sh
-git tag v1.2.0 && git push origin v1.2.0
+git tag v1.3.0 && git push origin v1.3.0
 ```
 
 Once the tests pass on that commit, the Windows and macOS packages are built (the macOS one on a Mac,
@@ -622,7 +622,8 @@ src/
 | **v0.5.0** ✓ | Activity reports by a local AI model (Agent Framework + Ollama): preview, review, email draft opened in the mail client |
 | **v1.0.0** ✓ | Reliability metrics, single retention policy, versioned updates with backup and rollback, user guide (EN / FR) |
 | **v1.1.0** ✓ | Public release as Nisaba (formerly Change Intelligence), MIT license |
-| **v1.2.0** | macOS (Apple Silicon): package, install / update / rollback scripts, launchd start at login, CI |
+| **v1.2.0** ✓ | macOS (Apple Silicon): package, install / update / rollback scripts, launchd start at login, CI |
+| **v1.3.0** | Git history import on first observation (90 days by default), so reports on past weeks work right away; Nisaba favicon |
 
 ## Known limitations
 

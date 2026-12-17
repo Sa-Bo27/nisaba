@@ -186,6 +186,10 @@ public sealed class AgentOptionsLoaderTests : IDisposable
     [InlineData("""{ "risk": { "mediumThreshold": 70, "highThreshold": 60 } }""", "risk.mediumThreshold")]
     [InlineData("""{ "risk": { "categories": [{ "name": "ci", "weight": 99, "patterns": ["x"] }] } }""", "risk.categories")]
     [InlineData("""{ "risk": { "codeExtensions": ["cs"] } }""", "codeExtensions")]
+    [InlineData("""{ "history": { "importDays": 400 } }""", "history.importDays")]
+    [InlineData("""{ "history": { "importDays": -1 } }""", "history.importDays")]
+    [InlineData("""{ "history": { "importDays": 200 }, "retention": { "eventDays": 120 } }""", "retention.eventDays")]
+    [InlineData("""{ "history": { "maxCommits": 0 } }""", "history.maxCommits")]
     public void InvalidValues_AreRejectedWithClearMessage(string json, string expectedKey)
     {
         var ex = Assert.Throws<AgentConfigurationException>(() => LoadJson(json));
@@ -211,5 +215,15 @@ public sealed class AgentOptionsLoaderTests : IDisposable
         Assert.False(rules.SensitiveFilesEnabled);
         Assert.Equal(ChangeIntelligence.Domain.Rules.RuleSet.DefaultSensitivePatterns, rules.SensitivePatterns);
         Assert.Equal(30, rules.CollectionFailureMinutes);
+    }
+
+    [Fact]
+    public void History_DefaultsToNinetyDays_AndCanBeDisabled()
+    {
+        var defaults = LoadJson("{}").History.ToSettings();
+        Assert.Equal(new ChangeIntelligence.Application.Monitoring.HistoryImportSettings(90, 500), defaults);
+        Assert.True(defaults.Enabled);
+
+        Assert.False(LoadJson("""{ "history": { "importDays": 0 } }""").History.ToSettings().Enabled);
     }
 }

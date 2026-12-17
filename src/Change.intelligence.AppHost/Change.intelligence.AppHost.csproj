@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.3">
+<Project Sdk="Aspire.AppHost.Sdk/17.0.2">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -14,6 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.3" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
   </ItemGroup>
 </Project>

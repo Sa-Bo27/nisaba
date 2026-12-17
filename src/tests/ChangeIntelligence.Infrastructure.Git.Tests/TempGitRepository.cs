@@ -44,6 +44,21 @@ public sealed class TempGitRepository : IDisposable
         Git("commit", "-m", message);
     }
 
+    /// <summary>Commit daté (auteur et committer) : simule un historique plus ancien.</summary>
+    public void CommitAt(DateTimeOffset when, string message)
+    {
+        var date = when.ToString("yyyy-MM-dd'T'HH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture);
+        _environment = new Dictionary<string, string> { ["GIT_AUTHOR_DATE"] = date, ["GIT_COMMITTER_DATE"] = date };
+        try
+        {
+            Commit(message);
+        }
+        finally
+        {
+            _environment = null;
+        }
+    }
+
     public string Head() => Git("rev-parse", "HEAD").Trim();
 
     public string Git(params string[] arguments) => GitAllowingFailure(arguments).ExitCode == 0
@@ -67,6 +82,10 @@ public sealed class TempGitRepository : IDisposable
         // Isole les tests de la configuration Git de la machine.
         startInfo.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
         startInfo.Environment["GIT_CONFIG_GLOBAL"] = _emptyGlobalConfig;
+        foreach (var (name, value) in _environment ?? [])
+        {
+            startInfo.Environment[name] = value;
+        }
 
         using var process = Process.Start(startInfo)!;
         var stdout = process.StandardOutput.ReadToEndAsync();
@@ -76,6 +95,7 @@ public sealed class TempGitRepository : IDisposable
         return (process.ExitCode, _lastOutput);
     }
 
+    private Dictionary<string, string>? _environment;
     private string _lastOutput = string.Empty;
     private string _lastError = string.Empty;
 

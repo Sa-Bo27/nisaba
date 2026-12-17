@@ -74,6 +74,31 @@ public sealed class GitCommand
             "--");
     }
 
+    /// <summary>
+    /// Historique récent pour l'import (D35) : les commits des branches locales et de HEAD depuis
+    /// <paramref name="sinceUtc"/>, du plus récent au plus ancien, avec leurs parents. Lancé une seule fois par dépôt.
+    /// La date est produite par le code (format ISO 8601 fixe), jamais lue d'une entrée externe.
+    /// </summary>
+    public static GitCommand CommitHistory(DateTimeOffset sinceUtc, int max)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(max, 1);
+        var since = sinceUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+        return new GitCommand(
+            "log",
+            "--no-color",
+            "--no-show-signature",
+            "--no-decorate",
+            "--no-mailmap",
+            // Comme CommitLog, plus %P : les parents (le premier sert à mesurer le commit).
+            $"--format=%H%x1f%P%x1f%an%x1f%aI%x1f%B%x1e",
+            $"--since={since}",
+            "-n",
+            max.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "--branches",
+            "HEAD",
+            "--");
+    }
+
     /// <summary>Lignes ajoutées / supprimées par fichier entre deux commits.</summary>
     public static GitCommand DiffRange(string from, string to)
     {

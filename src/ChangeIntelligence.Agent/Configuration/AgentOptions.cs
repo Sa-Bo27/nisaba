@@ -70,6 +70,9 @@ public sealed record AgentOptions
     /// <summary>Durées de conservation de l'historique (V1.0, D30).</summary>
     public RetentionOptions Retention { get; init; } = new();
 
+    /// <summary>Import de l'historique Git au premier passage sur un dépôt (V1.3, D35).</summary>
+    public HistoryOptions History { get; init; } = new();
+
     /// <summary>Durée de conservation des logs : nouvelle clé, sinon l'ancienne, sinon 14 jours.</summary>
     [JsonIgnore]
     public int EffectiveLogRetentionDays => Retention.LogDays ?? LogRetentionDays ?? RetentionOptions.DefaultLogDays;
@@ -209,6 +212,7 @@ public sealed record AgentOptions
         errors.AddRange(Risk.Validate());
         errors.AddRange(Ai.Validate());
         errors.AddRange(Digest.Validate());
+        errors.AddRange(History.Validate(ToRetentionPolicy().EventDays));
 
         if (FetchRemotes)
         {

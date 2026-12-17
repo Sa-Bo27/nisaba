@@ -107,6 +107,67 @@ public sealed class CommitLogReaderTests : IDisposable
     }
 
     [Fact]
+    public async Task History_ReadsRecentCommitsOfLocalBranches_WithFirstParent()
+    {
+        var now = DateTimeOffset.UtcNow;
+        _repo.Write("a.txt", "1");
+        _repo.CommitAt(now.AddDays(-200), "Trop ancien");
+        var old = _repo.Head();
+        _repo.Write("a.txt", "2");
+        _repo.CommitAt(now.AddDays(-10), "Sur main");
+        var onMain = _repo.Head();
+        _repo.Git("switch", "-c", "feature");
+        _repo.Write("b.txt", "3");
+        _repo.CommitAt(now.AddDays(-2), "Sur la branche");
+        var onFeature = _repo.Head();
+        _repo.Git("switch", "main");
+
+        var history = await _reader.ReadHistoryAsync(_repo.Path, now.AddDays(-90), 100, CancellationToken.None);
+
+        Assert.NotNull(history);
+        Assert.Equal([onFeature, onMain], history.Select(c => c.Commit.Sha));
+        Assert.Equal(["Sur la branche", "Sur main"], history.Select(c => c.Commit.Message));
+        Assert.Equal(onMain, history[0].ParentSha);
+        Assert.Equal(old, history[1].ParentSha);
+        Assert.Equal("Test", history[0].Commit.Author);
+        Assert.Equal(now.AddDays(-2).ToUnixTimeSeconds(), history[0].Commit.AuthoredAtUtc.ToUnixTimeSeconds());
+    }
+
+    [Fact]
+    public async Task History_IsLimited_ToTheMostRecentCommits()
+    {
+        var now = DateTimeOffset.UtcNow;
+        for (var i = 5; i >= 1; i--)
+        {
+            _repo.Write("a.txt", i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _repo.CommitAt(now.AddDays(-i), $"Jour -{i}");
+        }
+
+        var history = await _reader.ReadHistoryAsync(_repo.Path, now.AddDays(-30), 2, CancellationToken.None);
+
+        Assert.NotNull(history);
+        Assert.Equal(["Jour -1", "Jour -2"], history.Select(c => c.Commit.Message));
+        Assert.NotNull(history[0].ParentSha);
+    }
+
+    [Fact]
+    public async Task History_OfARepositoryWithoutCommits_IsUnreadable()
+    {
+        Assert.Null(await _reader.ReadHistoryAsync(_repo.Path, DateTimeOffset.UtcNow.AddDays(-90), 100, CancellationToken.None));
+    }
+
+    [Fact]
+    public void CommitHistoryCommand_IsReadOnlyLog_WithAFixedDateFormat()
+    {
+        var command = GitCommand.CommitHistory(new DateTimeOffset(2026, 9, 18, 23, 30, 5, TimeSpan.FromHours(2)), 500);
+
+        Assert.Equal("log", command.Arguments[0]);
+        Assert.Contains("--since=2026-09-18T21:30:05Z", command.Arguments);
+        Assert.Equal(["-n", "500", "--branches", "HEAD", "--"], command.Arguments.TakeLast(5));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GitCommand.CommitHistory(DateTimeOffset.UtcNow, 0));
+    }
+
+    [Fact]
     public void CommitLogCommand_IsReadOnlyLog_EndingWithPathSeparator()
     {
         var command = GitCommand.CommitLog("abcdef1", "1234567", 21);

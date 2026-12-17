@@ -115,6 +115,17 @@ Les anciennes clés `logRetentionDays` et `digest.retentionDays` fonctionnent en
 `--diagnostics` vous invite alors à les déplacer. Si l'ancienne et la nouvelle clé ont des valeurs différentes,
 l'agent refuse de démarrer.
 
+## Historique Git
+
+À la première observation d'un dépôt, l'agent importe ses commits récents (branches locales), datés de leur date
+d'auteur : un rapport sur les semaines passées est complet dès l'installation. L'import a lieu une seule fois par
+dépôt, un dépôt par cycle d'examen ; les commits importés ont leur analyse de risque mais ne déclenchent aucune alerte.
+
+| Clé | Défaut | Bornes | Effet |
+| --- | --- | --- | --- |
+| `history.importDays` | 90 | 0 à 365, au plus `retention.eventDays` | Jours d'historique importés (0 : pas d'import) |
+| `history.maxCommits` | 500 | 1 à 5000 | Commits importés au plus par dépôt, les plus récents |
+
 ## Exemple
 
 Surveiller aussi `D:\dev`, examiner toutes les 60 secondes et activer les rapports :

@@ -115,6 +115,17 @@ The former keys `logRetentionDays` and `digest.retentionDays` still work when th
 `--diagnostics` then asks you to move them. If the former and the new key have different values, the agent refuses
 to start.
 
+## Git history
+
+When the agent first observes a repository, it imports its recent commits (local branches), dated at their author
+date: a report on past weeks is complete right after installation. The import happens once per repository, one
+repository per scan cycle; imported commits get their risk analysis but never raise an alert.
+
+| Key | Default | Bounds | Effect |
+| --- | --- | --- | --- |
+| `history.importDays` | 90 | 0 to 365, at most `retention.eventDays` | Days of history imported (0: no import) |
+| `history.maxCommits` | 500 | 1 to 5000 | Maximum commits imported per repository, the most recent ones |
+
 ## Example
 
 Also watch `D:\dev`, check every 60 seconds and turn reports on:

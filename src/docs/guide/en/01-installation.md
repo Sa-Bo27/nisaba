@@ -77,7 +77,9 @@ Option: `-NoStart` installs without starting the agent (it will start the next t
 ## First start
 
 Open **Start Menu > Nisaba**. Your browser shows the dashboard. On the first pass, every repository
-found appears with a "First observed" event: this is the starting point, later changes are compared to it.
+found appears with a "First observed" event: this is the starting point, later changes are compared to it. In the following minutes, the agent also
+imports the last 90 days of commits of each repository (one repository every 20 seconds): you can prepare a report on
+past weeks right after installation.
 
 If a repository is missing, it is probably outside the watched folders: add its parent folder to `roots` in the
 configuration (see [Configuration](04-configuration.md)), then restart the agent.

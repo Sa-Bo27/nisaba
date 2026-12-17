@@ -36,6 +36,13 @@ public sealed class RepositoryMonitor(
     /// <summary>Épisode d'échec de collecte : depuis quand, et si l'alerte « collecte en échec » est déjà partie.</summary>
     private sealed record FailureEpisode(string Error, DateTimeOffset SinceUtc, bool Alerted);
 
+    /// <summary>
+    /// Vrai si le dépôt a déjà été collecté avec succès et n'est pas en échec : les contrôles de sécurité
+    /// (<c>RepositoryGuard</c>) l'ont accepté, son historique peut être lu (import, D35).
+    /// </summary>
+    public bool IsHealthy(string repositoryPath) =>
+        _lastGood.ContainsKey(repositoryPath) && !_failing.ContainsKey(repositoryPath);
+
     /// <summary>Recharge les derniers snapshots enregistrés pour ne pas recréer d'événements au redémarrage.</summary>
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {

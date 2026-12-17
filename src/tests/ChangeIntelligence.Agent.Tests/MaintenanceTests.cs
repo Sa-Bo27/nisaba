@@ -26,7 +26,7 @@ public sealed class MaintenanceTests : IDisposable
         {
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
-            command.CommandText = "DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;";
+            command.CommandText = "ALTER TABLE Repository DROP COLUMN HistoryImportedAtUtc; DROP INDEX IX_Alert_Event; PRAGMA user_version = 7;";
             await command.ExecuteNonQueryAsync();
         }
 

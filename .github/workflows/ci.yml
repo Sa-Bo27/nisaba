@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows est la cible ; macOS est le poste de développement.
+        # Les deux systèmes livrés : Windows x64 et macOS Apple Silicon (macos-latest est un runner arm64).
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     env:
@@ -217,25 +217,34 @@ jobs:
           if (Test-Path $root) { throw 'Data not removed.' }
           Write-Host 'Upgrade / repair / downgrade refusal / rollback OK'
 
-  # Paquet officiel : uniquement pour un tag vX.Y.Z, après le succès des tests sur le même commit.
-  # Publié dans une GitHub Release avec ses empreintes SHA-256 et, pour un dépôt public, une
-  # attestation de provenance (preuve signée : ce fichier vient de ce workflow, à ce commit).
-  release:
-    name: Release
+      # Packaging et cycles réels sous macOS (D34) : le paquet testé et une « ancienne » version (même code,
+      # numéro 0.1.0). Installation réelle dans le profil du runner, avec launchd ; ces paquets ne sont pas publiés.
+      - name: Publication macOS
+        if: runner.os == 'macOS'
+        run: |
+          for script in scripts/publish-macos.sh scripts/macos/*.sh; do bash -n "$script"; done
+          bash scripts/publish-macos.sh --version "$PACKAGE_VERSION" --skip-frontend-build
+          bash scripts/publish-macos.sh --version 0.1.0 --skip-frontend-build > /dev/null
+
+      - name: Installation, mise a jour, retour arriere (macOS)
+        if: runner.os == 'macOS'
+        run: bash scripts/macos/test-install.sh "../artifacts/Nisaba-$PACKAGE_VERSION-osx-arm64" ../artifacts/Nisaba-0.1.0-osx-arm64
+
+  # Paquets officiels : uniquement pour un tag vX.Y.Z, après le succès des tests sur le même commit.
+  # Chaque système construit son paquet ; le job release calcule les empreintes, signe une attestation de
+  # provenance (preuve signée : ces fichiers viennent de ce workflow, à ce commit) et crée la GitHub Release.
+  package-windows:
+    name: Paquet Windows
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build-and-test
     runs-on: windows-latest
-    permissions:
-      contents: write        # créer la Release
-      id-token: write        # signer l'attestation (jeton OIDC du workflow)
-      attestations: write    # enregistrer l'attestation
     env:
       # Valeur passée par variable d'environnement, jamais insérée dans le texte d'un script.
       TAG: ${{ github.ref_name }}
     defaults:
       run:
         working-directory: src
-        # PowerShell 7 : lit en UTF-8 les scripts que le runner écrit sans BOM (accents des notes de version).
+        # PowerShell 7 : lit en UTF-8 les scripts que le runner écrit sans BOM.
         shell: pwsh
 
     steps:
@@ -253,7 +262,6 @@ jobs:
           node-version: 24
 
       - name: Version (tag = version du projet)
-        id: version
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+)$') { throw "Tag inattendu : $env:TAG (attendu : vX.Y.Z)." }
@@ -262,7 +270,6 @@ jobs:
           $declared = @($project.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ })[0]
           if ($declared -ne $version) { throw "Le tag $env:TAG ne correspond pas à <Version>$declared</Version>." }
           "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Interface
         working-directory: src/frontend
@@ -275,42 +282,125 @@ jobs:
       - name: Publication Windows
         run: .\scripts\publish-windows.ps1 -Version $env:VERSION -SkipFrontendBuild
 
-      - name: Empreintes SHA-256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: package-windows
+          if-no-files-found: error
+          path: |
+            artifacts/Nisaba-*-win-x64.zip
+            artifacts/Nisaba-*-win-x64/Nisaba.exe
+
+  package-macos:
+    name: Paquet macOS
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-and-test
+    # Apple Silicon : le SDK .NET signe l'exécutable (ad hoc) seulement quand il publie sur un Mac.
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    defaults:
+      run:
+        working-directory: src
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Version (tag = version du projet)
         run: |
-          $ErrorActionPreference = 'Stop'
-          $name = "Nisaba-$env:VERSION-win-x64"
-          # Format de sha256sum : vérifiable sous Windows (Get-FileHash) comme sous Linux et macOS.
-          Get-FileHash "..\artifacts\$name.zip", "..\artifacts\$name\Nisaba.exe" -Algorithm SHA256 |
-            ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
-            Set-Content "..\artifacts\SHA256SUMS.txt" -Encoding ascii
-          Get-Content "..\artifacts\SHA256SUMS.txt"
+          [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Tag inattendu : $TAG (attendu : vX.Y.Z)." >&2; exit 1; }
+          version=${BASH_REMATCH[1]}
+          declared=$(sed -nE 's/.*<Version>([^<]+)<\/Version>.*/\1/p' ChangeIntelligence.Agent/ChangeIntelligence.Agent.csproj | head -n 1)
+          [ "$declared" = "$version" ] || { echo "Le tag $TAG ne correspond pas à <Version>$declared</Version>." >&2; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Interface
+        working-directory: src/frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+
+      - name: Publication macOS
+        run: bash scripts/publish-macos.sh --version "$VERSION" --skip-frontend-build
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: package-macos
+          if-no-files-found: error
+          path: |
+            artifacts/Nisaba-*-osx-arm64.tar.gz
+            artifacts/Nisaba-*-osx-arm64/Nisaba
+
+  release:
+    name: Release
+    needs: [package-windows, package-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # créer la Release
+      id-token: write        # signer l'attestation (jeton OIDC du workflow)
+      attestations: write    # enregistrer l'attestation
+    env:
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: package-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Empreintes SHA-256
+        working-directory: artifacts
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # Format de sha256sum : vérifiable avec shasum -c (macOS), sha256sum -c (Linux) ou Get-FileHash (Windows).
+          sha256sum "Nisaba-$version-win-x64.zip" "Nisaba-$version-osx-arm64.tar.gz" > SHA256SUMS.txt
+          (cd "Nisaba-$version-win-x64" && sha256sum Nisaba.exe) >> SHA256SUMS.txt
+          (cd "Nisaba-$version-osx-arm64" && sha256sum Nisaba) >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       # Les attestations sont gratuites pour un dépôt public ; un dépôt privé exige GitHub Enterprise Cloud.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: github.event.repository.visibility == 'public'
         with:
           subject-path: |
-            artifacts/Nisaba-${{ steps.version.outputs.version }}-win-x64.zip
-            artifacts/Nisaba-${{ steps.version.outputs.version }}-win-x64/Nisaba.exe
+            artifacts/Nisaba-${{ env.VERSION }}-win-x64.zip
+            artifacts/Nisaba-${{ env.VERSION }}-win-x64/Nisaba.exe
+            artifacts/Nisaba-${{ env.VERSION }}-osx-arm64.tar.gz
+            artifacts/Nisaba-${{ env.VERSION }}-osx-arm64/Nisaba
 
       - name: GitHub Release
+        working-directory: artifacts
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $name = "Nisaba-$env:VERSION-win-x64"
-          $notes = @"
-          Nisaba $env:VERSION for Windows 10/11 (x64), built by GitHub Actions from tag $env:TAG. No admin rights needed.
+          set -euo pipefail
+          cat > release-notes.md <<EOF
+          Nisaba $VERSION, built by GitHub Actions from tag $TAG. No admin rights needed.
 
-          Before installing, check that the archive is this one:
+          | System | Package |
+          | --- | --- |
+          | Windows 10/11 (x64) | \`Nisaba-$VERSION-win-x64.zip\` |
+          | macOS (Apple Silicon) | \`Nisaba-$VERSION-osx-arm64.tar.gz\` |
 
-              Get-FileHash .\$name.zip -Algorithm SHA256              # must match SHA256SUMS.txt
-              gh attestation verify .\$name.zip -R $env:REPOSITORY   # build provenance
+          Before installing, check that the archive is genuine:
+
+              shasum -a 256 -c SHA256SUMS.txt --ignore-missing            # macOS (Get-FileHash on Windows)
+              gh attestation verify <archive> -R $REPOSITORY              # build provenance
 
           Install: see INSTALL.txt in the archive, or the user guide (GUIDE.en.html, GUIDE.fr.html).
-          "@
-          Set-Content "..\artifacts\release-notes.md" $notes -Encoding utf8
-          gh release create $env:TAG "..\artifacts\$name.zip" "..\artifacts\SHA256SUMS.txt" `
-            --verify-tag --title "Nisaba $env:VERSION" --notes-file "..\artifacts\release-notes.md"
-          if ($LASTEXITCODE -ne 0) { throw "gh release create a échoué (code $LASTEXITCODE)." }
+          EOF
+          gh release create "$TAG" "Nisaba-$VERSION-win-x64.zip" "Nisaba-$VERSION-osx-arm64.tar.gz" SHA256SUMS.txt \
+            --repo "$REPOSITORY" --verify-tag --title "Nisaba $VERSION" --notes-file release-notes.md

@@ -74,3 +74,15 @@ by this version; otherwise nothing is changed. The replaced database is always k
 To back up your history (before changing computers, for example), use `--backup`: the copy is consistent even while
 the agent runs. Do not copy `changes.db` by hand while the agent runs: the latest writes are still in the
 `changes.db-wal` journal file. To keep your configuration too, copy `config.json`.
+
+## On a Mac
+
+Download and check the new version as for the installation, then run its `install.sh`. The options are the same as
+on Windows, in lowercase: `--no-start`, `--allow-downgrade`, `--rollback-on-failure`. To go back to the previous
+version:
+
+```sh
+bash ~/Library/Application\ Support/Nisaba/rollback.sh
+```
+
+`rollback.sh` accepts `--force` (no confirmation) and `--no-start`.

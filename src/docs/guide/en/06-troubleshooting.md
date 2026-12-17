@@ -80,3 +80,19 @@ If the backup before the upgrade failed, free some disk space.
 
 Read them before sending them: they contain the paths and names of your repositories, but never the content of your
 files. **Never** send the `ui-token` file: it is the key to your history.
+
+## On a Mac
+
+The agent is started by launchd. To stop it, start it again or see its status, in Terminal:
+
+```sh
+launchctl bootout gui/$(id -u)/io.github.sa-bo27.nisaba
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.sa-bo27.nisaba.plist
+launchctl print gui/$(id -u)/io.github.sa-bo27.nisaba | head -20
+```
+
+- **"Nisaba can't be opened"**: the program is quarantined. Run `install.sh` again from a checked archive; it offers
+  to remove the quarantine.
+- **The agent no longer starts when you log in**: in *System Settings > General > Login Items*, check that Nisaba is
+  allowed to run in the background. The diagnostics show whether the launchd agent is present (*Démarrage* line).
+- **A repository is missing**: it may be outside the folders watched by default (see [Installation](01-installation.md)).

@@ -79,3 +79,20 @@ version plus récente : réinstallez cette version, ou restaurez une sauvegarde 
 
 Relisez-les avant de les envoyer : ils contiennent les chemins et les noms de vos dépôts, mais jamais le contenu de
 vos fichiers. N'envoyez **jamais** le fichier `ui-token` : c'est la clé d'accès à votre historique.
+
+## Sur un Mac
+
+L'agent est lancé par launchd. Pour l'arrêter, le relancer ou voir son état, dans le Terminal :
+
+```sh
+launchctl bootout gui/$(id -u)/io.github.sa-bo27.nisaba
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.sa-bo27.nisaba.plist
+launchctl print gui/$(id -u)/io.github.sa-bo27.nisaba | head -20
+```
+
+- **« Nisaba ne peut pas être ouvert »** : le programme est en quarantaine. Relancez `install.sh` depuis une archive
+  vérifiée ; il propose de retirer la quarantaine.
+- **L'agent ne démarre plus à l'ouverture de session** : dans *Réglages Système > Général > Ouverture*, vérifiez que
+  Nisaba est autorisé à s'exécuter en arrière-plan. Les diagnostics indiquent si l'agent launchd est présent
+  (ligne *Démarrage*).
+- **Un dépôt manque** : il est peut-être hors des dossiers surveillés par défaut (voir [Installation](01-installation.md)).

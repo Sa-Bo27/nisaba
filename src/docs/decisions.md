@@ -477,3 +477,39 @@ et chacun doit pouvoir le vérifier.
 - **Version 1.1.0** : le dossier d'installation change, ce qui n'est pas une simple correction.
 - **Notes de Release en anglais**, pour un public international ; le guide reste bilingue. Avec un dépôt public,
   le job `release` produit l'attestation de provenance (gratuite seulement pour un dépôt public).
+
+## D34 — macOS Apple Silicon (v1.2.0) (2026-12-17)
+- **Cible** : Mac Apple Silicon uniquement (`osx-arm64`). Pas de version Intel : le CI ne peut plus la tester sur
+  un vrai Mac Intel, et l'IA locale y serait lente. À reconsidérer si des utilisateurs la demandent.
+- **Paquet** : `scripts/publish-macos.sh`, même publication que Windows (fichier unique autonome, `libe_sqlite3.dylib`
+  à côté, interface, guide), archive `Nisaba-<version>-osx-arm64.tar.gz` (conserve les droits d'exécution, dossier
+  racine compris). La publication doit se faire **sur un Mac** : le SDK .NET y signe l'exécutable (signature ad hoc,
+  sans identité), sans laquelle macOS refuse de lancer un binaire arm64.
+- **Scripts bash** (`scripts/macos/`, bash 3.2 fourni avec macOS, aucune dépendance) qui reprennent D31 à
+  l'identique : `install.sh` (`--no-start`, `--allow-downgrade`, `--rollback-on-failure`), `rollback.sh` (`--force`,
+  `--no-start`), `uninstall.sh` (`--keep-data`, `--remove-data`, `--force`), même `install.json` (lu avec `plutil`),
+  `bin.previous`, refus d'une version plus ancienne, réparation. Avec `set -o pipefail`, aucune sortie n'est passée
+  à `grep -q` ou `head` dans un tube (SIGPIPE ferait échouer le test au hasard) : elle est d'abord capturée.
+- **Démarrage à l'ouverture de session** : agent launchd de l'utilisateur, `~/Library/LaunchAgents/
+  io.github.sa-bo27.nisaba.plist`, chargé par `launchctl bootstrap gui/<uid>`. Ni `sudo` ni démon système (le script
+  refuse d'être lancé en root). Pas de relance automatique (comme le raccourci Démarrage sous Windows), priorité basse
+  (`ProcessType Background`), `PATH` complété par Homebrew, où Git est souvent installé. Si launchd refuse l'agent
+  (session sans interface graphique), le script le lance directement et le dit.
+- **Équivalent du menu Démarrer** : `~/Applications/Nisaba.app` (lance `Nisaba --open`) et `Guide Nisaba.app`, de
+  petits lanceurs créés sur place par le script : sans quarantaine, Gatekeeper ne les bloque pas.
+- **Gatekeeper** : le binaire n'est pas signé par un développeur Apple (compte payant, notarisation) : macOS refuse de
+  lancer un fichier téléchargé par un navigateur (quarantaine). Le guide fait télécharger et vérifier l'archive dans le
+  Terminal (`curl`, `shasum -c`, `gh attestation verify`), ce qui n'ajoute pas de quarantaine. Sinon, `install.sh`
+  l'explique et ne retire la quarantaine que de ce paquet, après confirmation (`OUI`, ou `--yes`). Avant, il vérifie
+  la signature de chaque binaire (`codesign --verify --strict` : un fichier modifié arrête l'installation). Une
+  signature Developer ID et la notarisation supprimeront cette étape.
+- **Dossiers surveillés par défaut** sous macOS : `~/Developer` (Xcode), `~/Projects`, `~/code`, `~/dev`, `~/src`,
+  `~/repos`, `~/Documents/GitHub` (GitHub Desktop) ; Windows inchangé. `--diagnostics` indique sous macOS si l'agent
+  launchd est présent (information seulement, sans effet sur l'état).
+- **Tests** : `scripts/macos/test-install.sh` rejoue sur le runner macOS du CI les cycles testés sous Windows
+  (installation réelle avec launchd, interface, instance unique, désinstallation, mise à jour, réparation, refus de
+  rétrogradation, retour arrière avec restauration de sauvegarde). `NISABA_HOME`, `NISABA_LAUNCH_AGENTS_DIR` et
+  `NISABA_APPLICATIONS_DIR` permettent de le lancer sur un poste de développement sans toucher à la session.
+- **Release** : un job par paquet (le paquet macOS est construit sur un runner macOS), puis un job `release` qui
+  calcule un seul `SHA256SUMS.txt`, signe l'attestation des deux archives et de leurs exécutables, et crée la Release.
+- Apple Mail ignore `X-Unsent` : le guide indique *Message > Renvoyer* (⇧⌘D), qui ouvre un brouillon modifiable.

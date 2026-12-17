@@ -2,7 +2,7 @@
 
 ## What never leaves your computer
 
-- **The history** stays in `%LOCALAPPDATA%\Nisaba\data\changes.db`. No server, no online account, no
+- **The history** stays in `%LOCALAPPDATA%\Nisaba\data\changes.db` (on a Mac: `~/Library/Application Support/Nisaba/data/changes.db`). No server, no online account, no
   telemetry: even the reliability measurements stay local.
 - **The interface** only listens on the local address `127.0.0.1`: it cannot be reached from the network. Other
   accounts on the computer cannot read your access token, so they cannot read your history.

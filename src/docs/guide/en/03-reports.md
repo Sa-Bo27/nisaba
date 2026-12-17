@@ -85,4 +85,12 @@ apply as for any email.
 
 - If no mail client opens, use **Download the draft (.eml)** and open the file.
 - The tool cannot know whether the email was actually sent: the report is marked "exported".
-- On macOS, Apple Mail opens the draft as a received message: use *Send Again*.
+
+## On a Mac
+
+Install [Ollama for macOS](https://ollama.com/download): the app runs in the menu bar and starts when you log in.
+Apple Silicon Macs use their graphics processor: `qwen2.5` writes a summary there in a few seconds. The `ai`
+configuration section is the same as on Windows.
+
+Apple Mail ignores the "draft" mark of the prepared email and shows it as a received message. Choose
+*Message > Send Again* (⇧⌘D): Mail opens an editable draft, with the subject, text and recipients.

@@ -35,7 +35,8 @@ public sealed class AgentOptionsLoaderTests : IDisposable
 
         var written = File.ReadAllText(ConfigPath);
         Assert.Contains("\"scanIntervalSeconds\": 20", written);
-        Assert.Contains("%USERPROFILE%\\\\source", written);
+        // Racines du système courant (D34), écrites telles quelles (JSON échappe les barres obliques inverses).
+        Assert.Contains(System.Text.Json.JsonSerializer.Serialize(DiscoveryOptions.DefaultRoots[0]), written);
         Assert.Equal(options.Roots, AgentOptionsLoader.LoadOrCreate(ConfigPath).Roots);
     }
 

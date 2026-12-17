@@ -20,7 +20,7 @@ lancement avec toutes les valeurs par défaut. Ouvrez-le avec le Bloc-notes ou t
 | --- | --- | --- | --- |
 | `scanIntervalSeconds` | 20 | 5 à 3600 | Intervalle entre deux examens des dépôts |
 | `discoveryIntervalMinutes` | 10 | 1 à 1440 | Intervalle entre deux recherches de nouveaux dépôts |
-| `roots` | `source`, `repos`, `Projects`, `Documents\Git` du profil | au moins un | Dossiers où chercher les dépôts |
+| `roots` | `source`, `repos`, `Projects`, `Documents\Git` du profil (Mac : `~/Developer`, `~/Projects`, `~/code`, `~/dev`, `~/src`, `~/repos`, `~/Documents/GitHub`) | au moins un | Dossiers où chercher les dépôts |
 | `excludedDirectoryNames` | `node_modules`, `bin`, `obj`, `.vs`, `.idea`, `.cache`, `packages` | | Noms de dossiers jamais parcourus |
 | `excludedPaths` | aucun | | Dossiers précis jamais parcourus |
 | `maxDepth` | 6 | 0 à 32 | Profondeur de recherche sous chaque racine |

@@ -33,6 +33,35 @@ public sealed class DiagnosticsTests : IDisposable
     }
 
     [Fact]
+    public async Task LaunchAgentLine_OnMacOSOnly_WithoutAffectingHealth()
+    {
+        File.WriteAllText(_paths.ConfigFile, $$"""{ "roots": [{{System.Text.Json.JsonSerializer.Serialize(_paths.Root)}}] }""");
+        var launchAgents = Path.Combine(_paths.Root, "LaunchAgents");
+        Directory.CreateDirectory(launchAgents);
+        Environment.SetEnvironmentVariable(Platform.MacLaunchAgent.DirectoryVariable, launchAgents);
+        try
+        {
+            var (exitCode, output) = await Run();
+            Assert.Equal(0, exitCode);
+            if (!OperatingSystem.IsMacOS())
+            {
+                Assert.DoesNotContain("Démarrage    :", output);
+                return;
+            }
+
+            Assert.Contains("pas de démarrage automatique", output);
+            File.WriteAllText(Platform.MacLaunchAgent.PlistPath(), "<plist/>");
+            (exitCode, output) = await Run();
+            Assert.Equal(0, exitCode);
+            Assert.Contains($"{Platform.MacLaunchAgent.Label}.plist (présent)", output);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(Platform.MacLaunchAgent.DirectoryVariable, null);
+        }
+    }
+
+    [Fact]
     public async Task MissingGit_ReportsProblem()
     {
         File.WriteAllText(_paths.ConfigFile, """{ "gitExecutable": "git-introuvable-xyz" }""");

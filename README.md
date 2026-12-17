@@ -5,7 +5,7 @@
 
 **Your Git activity, turned into a report you can send, by an AI that runs on your own machine.**
 
-Nisaba watches the Git repositories on your Windows workstation and keeps the history of what you
+Nisaba watches the Git repositories on your Windows PC or Mac and keeps the history of what you
 did: commits, branch switches, files changed. When it's time for your timesheet, sprint review or
 client report, a local AI model (via [Ollama](https://ollama.com)) drafts a summary of a period
 across all your repositories. You review it, then send it from your own mail client.
@@ -18,8 +18,8 @@ across all your repositories. You review it, then send it from your own mail cli
   and its address is forced to `127.0.0.1`. Built for workplaces where code must not go to a cloud
   service.
 - **Read-only.** It runs `git status` and `git log`, never `commit`, `checkout`, `reset` or `push`.
-- **No administrator rights.** No Windows service, no UAC prompt. It installs in your user profile
-  and starts at login.
+- **No administrator rights.** No Windows service or UAC prompt, no `sudo` on a Mac. It installs in
+  your user profile and starts at login.
 - **You stay in control.** Before anything goes to the model, you see the exact text it will read.
   The figures (commits, files, lines, risk) are computed by code, not by the model. The report is
   only an email draft: you click Send yourself.
@@ -55,12 +55,33 @@ The executable is not code-signed yet, so Windows SmartScreen may warn you: the 
 the proof of origin. If a company policy blocks scripts or downloaded programs, ask your IT
 department; do not work around it.
 
+## Quick start (macOS, Apple Silicon)
+
+You need Git (`xcode-select --install`, or Homebrew). Download and check the archive in Terminal, so
+macOS does not quarantine it:
+
+```sh
+cd ~/Downloads
+curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/Nisaba-<version>-osx-arm64.tar.gz
+curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing            # the archive's line must say OK
+gh attestation verify Nisaba-<version>-osx-arm64.tar.gz -R Sa-Bo27/nisaba
+tar -xzf Nisaba-<version>-osx-arm64.tar.gz && cd Nisaba-<version>-osx-arm64
+bash install.sh
+```
+
+Then open **Nisaba** from Spotlight or the *Applications* folder of your home folder. The agent
+starts at login through a launchd agent (`~/Library/LaunchAgents`); its data is in
+`~/Library/Application Support/Nisaba`. The executable is not signed by an Apple developer yet: if you
+downloaded the archive with a browser, `install.sh` asks before removing the quarantine from that
+package. See [Installing on a Mac](src/docs/guide/en/01-installation.md).
+
 ## Status
 
-**v1.1.0.** Validated by a 4-day pilot (10 repositories, 3,796 scan cycles, no failures or
-duplicates). On Windows, install, update, rollback, single instance, web interface and uninstall are
-tested in CI on every commit. Starting at login with a standard (non-admin) account has not yet been
-checked on a real machine. Windows only for now; macOS works for development.
+**v1.2.0.** Validated by a 4-day pilot (10 repositories, 3,796 scan cycles, no failures or
+duplicates). On Windows and on macOS, install, update, rollback, single instance, web interface and
+uninstall are tested in CI on every commit. Starting at login has not yet been checked on a real
+Windows machine with a standard (non-admin) account. macOS: Apple Silicon only.
 
 Feedback, bug reports and ideas are welcome in [Issues](https://github.com/Sa-Bo27/nisaba/issues).
 To report a security problem, see [SECURITY.md](SECURITY.md).
@@ -227,17 +248,18 @@ already carry a per-session access token. Aspire is only a development tool: the
 standalone executable.
 
 Continuous integration ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds and tests on
-Windows and macOS. On Windows it also publishes the package, then actually installs and uninstalls
-it; that package is never published.
+Windows and macOS. On each system it also publishes the package, then actually installs, updates,
+rolls back and uninstalls it (`scripts/macos/test-install.sh` on macOS); those packages are never published.
 
 **Releasing.** Set `<Version>` in `ChangeIntelligence.Agent.csproj`, then push a matching tag:
 
 ```sh
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.2.0 && git push origin v1.2.0
 ```
 
-Once the tests pass on that commit, the `release` job builds the package and publishes a GitHub
-Release with the `.zip`, `SHA256SUMS.txt` and, for a public repository, a provenance attestation.
+Once the tests pass on that commit, the Windows and macOS packages are built (the macOS one on a Mac,
+which signs it), then the `release` job publishes a GitHub Release with the `.zip`, the `.tar.gz`,
+`SHA256SUMS.txt` and, for a public repository, a provenance attestation.
 It stops if the tag and `<Version>` differ.
 
 **Dependencies.** NuGet versions, transitive ones included, are pinned in `packages.lock.json`; in CI
@@ -581,7 +603,8 @@ src/
 ├── ChangeIntelligence.Agent/                    Host: composition, configuration, local web API, CLI, Windows specifics
 ├── tests/                                       xUnit: Domain, Infrastructure.Git, Infrastructure.Persistence,
 │                                                Agent (integration, real temporary Git repositories)
-├── scripts/                                     publish-windows.ps1, install/uninstall/rollback-user-startup.ps1
+├── scripts/                                     publish-windows.ps1, install/uninstall/rollback-user-startup.ps1 (Windows),
+│                                                publish-macos.sh, macos/ (install, uninstall, rollback, test-install .sh)
 ├── docs/decisions.md                            Technical decisions
 ├── docs/guide/{en,fr}/                          User guide (built into GUIDE.*.html by scripts/build-guide.mjs)
 ├── Change.intelligence.AppHost/                 Aspire orchestration (development only): agent + ng serve
@@ -598,7 +621,8 @@ src/
 | **v0.4.0** ✓ | Deterministic risk score (0–100) of commits and pending changes, with reasons, impacted areas and files; high-risk alert |
 | **v0.5.0** ✓ | Activity reports by a local AI model (Agent Framework + Ollama): preview, review, email draft opened in the mail client |
 | **v1.0.0** ✓ | Reliability metrics, single retention policy, versioned updates with backup and rollback, user guide (EN / FR) |
-| **v1.1.0** | Public release as Nisaba (formerly Change Intelligence), MIT license |
+| **v1.1.0** ✓ | Public release as Nisaba (formerly Change Intelligence), MIT license |
+| **v1.2.0** | macOS (Apple Silicon): package, install / update / rollback scripts, launchd start at login, CI |
 
 ## Known limitations
 
@@ -615,7 +639,9 @@ src/
 - **Submodules**: changes inside a submodule's working tree are reported by the submodule itself,
   not by its superproject, which only shows a submodule whose commit changed.
 - **Size**: the Windows executable is about 76 MB because it bundles the .NET runtime.
-- **Code signing**: the executable is not signed yet; verify the archive as described above.
+- **Code signing**: the executables are not signed by a Windows or Apple developer certificate yet;
+  verify the archive as described above.
+- **macOS**: Apple Silicon only (no Intel build). The macOS executable is about 113 MB.
 
 ## License
 

@@ -2,13 +2,32 @@ namespace ChangeIntelligence.Infrastructure.Git.Discovery;
 
 public sealed record DiscoveryOptions
 {
-    public static readonly IReadOnlyList<string> DefaultRoots =
+    /// <summary>Racines par défaut sous Windows (dossiers usuels de Visual Studio et de Git).</summary>
+    public static readonly IReadOnlyList<string> WindowsDefaultRoots =
     [
         @"%USERPROFILE%\source",
         @"%USERPROFILE%\repos",
         @"%USERPROFILE%\Projects",
         @"%USERPROFILE%\Documents\Git",
     ];
+
+    /// <summary>
+    /// Racines par défaut sous macOS (D34) : <c>~/Developer</c> (Xcode), <c>~/Documents/GitHub</c> (GitHub Desktop)
+    /// et les dossiers que les développeurs créent le plus souvent.
+    /// </summary>
+    public static readonly IReadOnlyList<string> MacDefaultRoots =
+    [
+        "~/Developer",
+        "~/Projects",
+        "~/code",
+        "~/dev",
+        "~/src",
+        "~/repos",
+        "~/Documents/GitHub",
+    ];
+
+    public static readonly IReadOnlyList<string> DefaultRoots =
+        OperatingSystem.IsMacOS() ? MacDefaultRoots : WindowsDefaultRoots;
 
     public static readonly IReadOnlyList<string> DefaultExcludedDirectoryNames =
         ["node_modules", "bin", "obj", ".vs", ".idea", ".cache", "packages"];

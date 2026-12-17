@@ -87,4 +87,12 @@ règles de votre entreprise (signature, filtrage, archivage) s'appliquent comme 
 
 - Si aucun client mail ne s'ouvre, utilisez **Télécharger le brouillon (.eml)** puis ouvrez le fichier.
 - L'outil ne peut pas savoir si l'email est réellement parti : le rapport est marqué « exporté ».
-- Sur macOS, Apple Mail ouvre le brouillon comme un message reçu : utilisez *Renvoyer*.
+
+## Sur un Mac
+
+Installez [Ollama pour macOS](https://ollama.com/download) : l'application tourne dans la barre des menus et démarre
+avec la session. Les Mac Apple Silicon utilisent leur processeur graphique : `qwen2.5` y rédige un résumé en quelques
+secondes. La configuration de la section `ai` est la même que sous Windows.
+
+Apple Mail ignore la marque « brouillon » de l'email préparé et l'affiche comme un message reçu. Choisissez
+*Message > Renvoyer* (⇧⌘D) : Mail ouvre un brouillon modifiable, avec l'objet, le texte et les destinataires.

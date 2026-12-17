@@ -28,7 +28,7 @@ poste, un compte rendu de votre activité que vous relisez avant de l'envoyer.
 
 ## Prérequis
 
-- Windows 10 ou 11, avec un compte utilisateur ordinaire.
+- Windows 10 ou 11, avec un compte utilisateur ordinaire. Sur un Mac Apple Silicon, voir la dernière section de cette page.
 - [Git pour Windows](https://git-scm.com/download/win) installé (la commande `git` doit fonctionner).
 - Pour les comptes rendus d'activité seulement : [Ollama](https://ollama.com) (voir [Rapports](03-rapports.md)).
 
@@ -112,3 +112,55 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Nisaba\un
 Le programme et les raccourcis sont supprimés. L'historique, la configuration et les journaux sont **conservés**,
 sauf si vous tapez `OUI` à la question posée. Options : `-KeepData` (conserver sans question), `-RemoveData`
 (supprimer, avec confirmation ; ajouter `-Force` pour ne pas la demander).
+
+## Installer sur un Mac
+
+Nisaba fonctionne aussi sur les Mac Apple Silicon (M1 et suivants), sans droits administrateur. Il faut Git : la
+commande `xcode-select --install` l'installe, ou Homebrew. Les dossiers surveillés par défaut sont `~/Developer`,
+`~/Projects`, `~/code`, `~/dev`, `~/src`, `~/repos` et `~/Documents/GitHub`.
+
+Téléchargez et vérifiez l'archive dans le Terminal : un fichier téléchargé ainsi n'est pas mis en quarantaine par
+macOS. Remplacez `<version>` par le numéro de la version, par exemple `1.2.0`.
+
+```sh
+cd ~/Downloads
+curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/Nisaba-<version>-osx-arm64.tar.gz
+curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+gh attestation verify Nisaba-<version>-osx-arm64.tar.gz -R Sa-Bo27/nisaba
+tar -xzf Nisaba-<version>-osx-arm64.tar.gz
+cd Nisaba-<version>-osx-arm64
+bash install.sh
+```
+
+La ligne de l'archive doit finir par `OK`, et l'attestation doit être vérifiée ; sinon, **n'installez pas**. Le script :
+
+- vérifie la signature des fichiers et s'arrête si l'un d'eux a été modifié ;
+- copie le programme dans `~/Library/Application Support/Nisaba/bin` ;
+- crée un agent launchd dans `~/Library/LaunchAgents`, pour que l'agent démarre à chaque ouverture de session.
+  macOS affiche alors la notification « Éléments d'arrière-plan ajoutés » ;
+- crée **Nisaba** (l'interface) et **Guide Nisaba** dans le dossier *Applications* de votre dossier personnel :
+  Spotlight et le Launchpad les trouvent ;
+- affiche un diagnostic, puis lance l'agent.
+
+Si vous avez téléchargé l'archive avec un navigateur, macOS l'a mise en quarantaine : Nisaba n'étant pas encore
+signé par un développeur Apple, il refuserait de le lancer. Le script le détecte et vous demande de taper `OUI` avant
+de retirer la quarantaine de ce paquet seulement. Ne le faites qu'après avoir vérifié l'archive.
+
+Le reste de ce guide s'applique tel quel, avec ces équivalences :
+
+| Sous Windows | Sur un Mac |
+| --- | --- |
+| `%LOCALAPPDATA%\Nisaba` | `~/Library/Application Support/Nisaba` |
+| `Nisaba.exe` | `Nisaba`, dans `bin/` |
+| menu Démarrer > Nisaba | *Applications* > Nisaba, ou Spotlight |
+| raccourci du dossier Démarrage | `~/Library/LaunchAgents/io.github.sa-bo27.nisaba.plist` |
+| `install-user-startup.ps1` | `install.sh` |
+| `uninstall-user-startup.ps1` | `uninstall.sh` (options `--keep-data`, `--remove-data`, `--force`) |
+| `rollback-user-startup.ps1` | `rollback.sh` |
+
+Pour désinstaller :
+
+```sh
+bash ~/Library/Application\ Support/Nisaba/uninstall.sh
+```

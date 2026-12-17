@@ -76,3 +76,15 @@ Pour une sauvegarde de votre historique (avant un changement de poste, par exemp
 est cohérente même pendant que l'agent tourne. Ne copiez pas `changes.db` à la main pendant que l'agent tourne : les
 dernières écritures sont encore dans le fichier journal `changes.db-wal`. Pour retrouver aussi votre configuration,
 copiez `config.json`.
+
+## Sur un Mac
+
+Téléchargez et vérifiez la nouvelle version comme à l'installation, puis lancez son `install.sh`. Les options sont
+les mêmes que sous Windows, en minuscules : `--no-start`, `--allow-downgrade`, `--rollback-on-failure`. Pour revenir
+à la version précédente :
+
+```sh
+bash ~/Library/Application\ Support/Nisaba/rollback.sh
+```
+
+`rollback.sh` accepte `--force` (sans confirmation) et `--no-start`.

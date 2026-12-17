@@ -20,7 +20,7 @@ every default value. Open it with Notepad or any text editor.
 | --- | --- | --- | --- |
 | `scanIntervalSeconds` | 20 | 5 to 3600 | Time between two checks of the repositories |
 | `discoveryIntervalMinutes` | 10 | 1 to 1440 | Time between two searches for new repositories |
-| `roots` | `source`, `repos`, `Projects`, `Documents\Git` in your profile | at least one | Folders where repositories are searched |
+| `roots` | `source`, `repos`, `Projects`, `Documents\Git` in your profile (Mac: `~/Developer`, `~/Projects`, `~/code`, `~/dev`, `~/src`, `~/repos`, `~/Documents/GitHub`) | at least one | Folders where repositories are searched |
 | `excludedDirectoryNames` | `node_modules`, `bin`, `obj`, `.vs`, `.idea`, `.cache`, `packages` | | Folder names never searched |
 | `excludedPaths` | none | | Specific folders never searched |
 | `maxDepth` | 6 | 0 to 32 | Search depth below each root |

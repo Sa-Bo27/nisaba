@@ -2,7 +2,7 @@
 
 ## Ce qui ne quitte jamais votre poste
 
-- **L'historique** reste dans `%LOCALAPPDATA%\Nisaba\data\changes.db`. Aucun serveur, aucun compte en
+- **L'historique** reste dans `%LOCALAPPDATA%\Nisaba\data\changes.db` (sur un Mac : `~/Library/Application Support/Nisaba/data/changes.db`). Aucun serveur, aucun compte en
   ligne, aucune télémétrie : même les mesures de fiabilité restent locales.
 - **L'interface** n'écoute que sur l'adresse locale `127.0.0.1` : elle n'est pas joignable depuis le réseau. Les
   autres comptes du poste ne peuvent pas lire votre jeton d'accès, donc pas votre historique.

@@ -100,3 +100,13 @@ by:
 | `--restore-backup <file\|latest>` | Restores a backup (agent stopped) |
 
 Add `| Out-Host` so that PowerShell waits for the command to finish and shows its output.
+
+## On a Mac
+
+Open the interface from *Applications* > **Nisaba**, or type "Nisaba" in Spotlight (⌘ Space). Use the commands above
+in Terminal with the installed program, without `| Out-Host`:
+
+```sh
+"$HOME/Library/Application Support/Nisaba/bin/Nisaba" --diagnostics
+"$HOME/Library/Application Support/Nisaba/bin/Nisaba" --open --browser firefox
+```

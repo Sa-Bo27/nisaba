@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Nisaba</Product>
     <!-- Nom visible du produit (D33) : Nisaba.exe ; les projets et namespaces gardent ChangeIntelligence.*. -->
     <AssemblyName>Nisaba</AssemblyName>

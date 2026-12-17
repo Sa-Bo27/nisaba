@@ -1,0 +1,63 @@
+Nisaba - installation (macOS, Mac Apple Silicon, sans droits administrateur)
+================================================================================
+
+Guide complet : GUIDE.fr.html (English: GUIDE.en.html), dans ce dossier, puis après installation dans
+Applications > Guide Nisaba. Ce fichier n'en reprend que l'essentiel.
+
+0. Télécharger et vérifier l'archive dans le Terminal (recommandé : un paquet téléchargé ainsi n'est pas mis
+   en quarantaine par macOS). Uniquement depuis la page Releases du projet sur GitHub :
+
+     cd ~/Downloads
+     curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/Nisaba-<version>-osx-arm64.tar.gz
+     curl -LO https://github.com/Sa-Bo27/nisaba/releases/download/v<version>/SHA256SUMS.txt
+     shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+
+   La ligne de l'archive doit finir par « OK ». Avec GitHub CLI, la preuve de provenance confirme en plus
+   que l'archive a été construite par la CI du projet, à partir du code de cette version :
+
+     gh attestation verify Nisaba-<version>-osx-arm64.tar.gz -R Sa-Bo27/nisaba
+
+   En cas d'échec : ne pas installer.
+
+1. Extraire l'archive et lancer l'installation :
+
+     tar -xzf Nisaba-<version>-osx-arm64.tar.gz
+     cd Nisaba-<version>-osx-arm64
+     bash install.sh
+
+   L'agent est copié dans ~/Library/Application Support/Nisaba/bin, démarre à chaque ouverture de session
+   (agent launchd dans ~/Library/LaunchAgents) et est lancé immédiatement. Aucune fenêtre ne reste ouverte.
+   macOS affiche une notification « Éléments d'arrière-plan ajoutés » : c'est ce démarrage automatique.
+
+   Archive téléchargée avec un navigateur : install.sh le détecte et demande confirmation avant de retirer
+   la quarantaine de ce paquet (Nisaba n'est pas encore signé par un développeur Apple).
+
+2. Ouvrir l'interface : Applications > Nisaba (ou Spotlight : « Nisaba »)
+   (ou : "$HOME/Library/Application Support/Nisaba/bin/Nisaba" --open)
+
+   Vérifier l'état à tout moment :
+
+     "$HOME/Library/Application Support/Nisaba/bin/Nisaba" --diagnostics
+
+3. Bilan de l'historique (dernières 24 h, ou --hours N) :
+
+     "$HOME/Library/Application Support/Nisaba/bin/Nisaba" --report
+
+Configuration : ~/Library/Application Support/Nisaba/config.json (redémarrer l'agent après modification)
+Historique    : ~/Library/Application Support/Nisaba/data/changes.db
+Logs          : ~/Library/Application Support/Nisaba/logs
+
+Mise à jour : télécharger et vérifier la nouvelle version (étape 0), puis lancer son install.sh.
+L'historique est conservé, la version précédente est gardée et l'agent sauvegarde la base avant de la
+mettre à niveau (data/backups). Une version plus ancienne que celle installée est refusée.
+
+Retour à la version précédente (si la nouvelle pose problème) :
+
+     bash "$HOME/Library/Application Support/Nisaba/rollback.sh"
+
+Désinstallation (l'historique est conservé sauf confirmation explicite) :
+
+     bash "$HOME/Library/Application Support/Nisaba/uninstall.sh"
+
+L'agent lit les dépôts Git en lecture seule (aucun commit, checkout, reset, push...) et n'envoie
+aucune donnée à l'extérieur.

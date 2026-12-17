@@ -42,6 +42,12 @@ public static class Diagnostics
         output.WriteLine($"  Logs         : {paths.LogsDirectory} {Exists(Directory.Exists(paths.LogsDirectory))}");
         var agentState = DescribeAgentState(paths);
         output.WriteLine($"  Agent        : {agentState}");
+        if (OperatingSystem.IsMacOS())
+        {
+            // Information seulement : un agent lancé à la main (développement) n'a pas besoin du démarrage automatique.
+            var launchAgent = MacLaunchAgent.PlistPath();
+            output.WriteLine($"  Démarrage    : {launchAgent} {(File.Exists(launchAgent) ? "(présent)" : "(absent : pas de démarrage automatique)")}");
+        }
         var endpoint = UiAccess.ReadEndpoint(paths.UiEndpointFile);
         if (endpoint is not null && agentState == "en cours d'exécution")
         {

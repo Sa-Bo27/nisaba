@@ -7,9 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <!-- Icône Nisaba : SVG pour les navigateurs récents, .ico (16, 32, 48 px) sinon. -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <!--
+    Icône Nisaba. Des noms qui n'ont jamais servi (« nisaba-icon ») : les navigateurs, Safari surtout, gardent
+    l'ancienne icône Angular en cache pour une adresse déjà connue. PNG pour Safari, SVG pour les autres, .ico sinon ;
+    favicon.ico, demandé d'office par certains navigateurs, est aussi l'icône Nisaba.
+  -->
+  <link rel="icon" type="image/png" sizes="32x32" href="nisaba-icon-32.png">
+  <link rel="icon" type="image/svg+xml" href="nisaba-icon.svg">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="nisaba-icon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="nisaba-icon-180.png">
 </head>
 <body>
   <app-root></app-root>

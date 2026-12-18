@@ -513,6 +513,10 @@ et chacun doit pouvoir le vérifier.
 - **Release** : un job par paquet (le paquet macOS est construit sur un runner macOS), puis un job `release` qui
   calcule un seul `SHA256SUMS.txt`, signe l'attestation des deux archives et de leurs exécutables, et crée la Release.
 - Apple Mail ignore `X-Unsent` : le guide indique *Message > Renvoyer* (⇧⌘D), qui ouvre un brouillon modifiable.
+- **Fichiers de verrouillage NuGet** (corrigé le 2026-12-18) : `RuntimeIdentifiers` = `win-x64;osx-arm64` dans
+  `Directory.Build.props`, sinon la restauration verrouillée du CI échoue (`NU1004`) : à la publication macOS si
+  `osx-arm64` manque, au build si un fichier contient une cible que le projet ne déclare pas. Pour vérifier
+  localement : `CI=true dotnet restore` **sans** `--force-evaluate` (qui réécrit les fichiers au lieu de les contrôler).
 
 ## D35 — Import de l'historique Git au premier passage (v1.3.0) (2026-12-17)
 - **Problème** : l'agent n'enregistrait que ce qu'il voyait arriver. Après l'installation, un rapport sur la semaine
@@ -533,3 +537,14 @@ et chacun doit pouvoir le vérifier.
 - **Configuration** : section `history`, `importDays` (90 par défaut, la plus longue période d'un rapport ; 0 = pas
   d'import ; au plus `retention.eventDays`, sinon les commits seraient aussitôt purgés) et `maxCommits` (500).
 - Historique illisible (dépôt sans commit) : le dépôt reste en attente, nouvel essai au prochain démarrage.
+
+## D36 — Agent de développement séparé de la version installée (2026-12-18)
+- **Problème** : depuis le renommage (D33), `dotnet run` et `aspire run` utilisaient le même dossier de données que
+  la version installée (`%LOCALAPPDATA%\Nisaba`), qui tourne en permanence : l'agent de développement s'arrêtait
+  aussitôt (code 4, « un agent tourne déjà »). Il visait aussi le même port (47820).
+- **Dossier** : le profil de lancement (`launchSettings.json`) et l'AppHost Aspire fixent `NISABA_HOME` à
+  `%LOCALAPPDATA%/Nisaba-dev` (`~/Library/Application Support/Nisaba-dev` sous macOS) : configuration, base et
+  journaux de développement à part, l'installation n'est jamais modifiée.
+- **Port** : nouvelle variable `NISABA_UI_PORT` (47821 en développement), qui remplace `uiPort` de `config.json` et
+  passe par la même validation. Le proxy de `ng serve` (`proxy.conf.json`) et l'AppHost visent 47821.
+- Réservé au développement : le guide utilisateur n'en parle pas ; le README (section Development) l'explique.

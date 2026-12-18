@@ -226,4 +226,17 @@ public sealed class AgentOptionsLoaderTests : IDisposable
 
         Assert.False(LoadJson("""{ "history": { "importDays": 0 } }""").History.ToSettings().Enabled);
     }
+
+    [Fact]
+    public void UiPortVariable_ReplacesTheConfiguredPort_ForDevelopment()
+    {
+        var options = new AgentOptions();
+
+        Assert.Same(options, AgentOptionsLoader.WithPortOverride(options, null));
+        Assert.Same(options, AgentOptionsLoader.WithPortOverride(options, " "));
+        Assert.Equal(47821, AgentOptionsLoader.WithPortOverride(options, "47821").UiPort);
+        Assert.Contains("uiPort", Assert.Single(AgentOptionsLoader.WithPortOverride(options, "80").Validate()));
+        Assert.Throws<AgentConfigurationException>(() => AgentOptionsLoader.WithPortOverride(options, "-1"));
+        Assert.Throws<AgentConfigurationException>(() => AgentOptionsLoader.WithPortOverride(options, "abc"));
+    }
 }

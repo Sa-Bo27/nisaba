@@ -245,6 +245,25 @@ public static class AgentOptionsLoader
         WriteIndented = true,
     };
 
+    /// <summary>
+    /// Développement (D36) : remplace <c>uiPort</c>, pour qu'un agent lancé depuis le code ne prenne pas le port de la
+    /// version installée (qui tourne en permanence). Utilisé par launchSettings.json et l'AppHost Aspire.
+    /// </summary>
+    public const string UiPortVariable = "NISABA_UI_PORT";
+
+    /// <summary>Applique <see cref="UiPortVariable"/> s'il est défini ; les bornes sont vérifiées par <see cref="AgentOptions.Validate"/>.</summary>
+    public static AgentOptions WithPortOverride(AgentOptions options, string? portText)
+    {
+        if (string.IsNullOrWhiteSpace(portText))
+        {
+            return options;
+        }
+
+        return int.TryParse(portText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var port)
+            ? options with { UiPort = port }
+            : throw new AgentConfigurationException($"{UiPortVariable} = « {portText} » : attendu un numéro de port.");
+    }
+
     /// <summary>Lit config.json, après l'avoir créé avec les valeurs par défaut s'il n'existe pas.</summary>
     /// <exception cref="AgentConfigurationException">Fichier illisible, clé inconnue ou valeur invalide.</exception>
     public static AgentOptions LoadOrCreate(string path)
@@ -270,6 +289,7 @@ public static class AgentOptionsLoader
             throw new AgentConfigurationException($"{path} : le fichier ne contient pas d'objet JSON.");
         }
 
+        options = WithPortOverride(options, Environment.GetEnvironmentVariable(UiPortVariable));
         var errors = options.Validate();
         if (errors.Count > 0)
         {

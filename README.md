@@ -229,18 +229,22 @@ dotnet run --project ChangeIntelligence.Agent -- --diagnostics # installation st
 dotnet run --project ChangeIntelligence.Agent -- --report      # history report (last 24 h)
 ```
 
-To test without touching your real data, set `NISABA_HOME`. Configuration, database
-and logs then go into that folder.
+**The development agent never touches an installed Nisaba**, which runs all the time on the same
+machine (only one agent per data folder is allowed). `dotnet run` (launch profile) and `aspire run`
+set two variables: `NISABA_HOME` = `%LOCALAPPDATA%/Nisaba-dev` (on macOS,
+`~/Library/Application Support/Nisaba-dev`) for configuration, database and logs, and
+`NISABA_UI_PORT` = `47821`, which replaces `uiPort` (the installed agent keeps 47820). To use
+another folder, for example a throwaway one:
 
 ```sh
-NISABA_HOME=~/ci-test dotnet run --project ChangeIntelligence.Agent
+NISABA_HOME=~/ci-test dotnet run --project ChangeIntelligence.Agent --no-launch-profile
 ```
 
 The agent serves the last interface build found in `src/frontend/dist` (`dotnet build` copies it
 into `wwwroot`; `dotnet publish` builds it first). To work on the interface with hot reload:
 
 ```sh
-cd src/frontend && npm ci && npm start    # http://localhost:4200, /api relayed to the agent
+cd src/frontend && npm ci && npm start    # http://localhost:4200, /api relayed to the agent on 47821
 ```
 
 `aspire run` (from `src/`) starts both the agent and `ng serve`, with the Aspire dashboard. Its links

@@ -24,7 +24,7 @@
       "changeintelligence.application": {
         "type": "Project",
         "dependencies": {
-          "ChangeIntelligence.Domain": "[1.3.0, )",
+          "ChangeIntelligence.Domain": "[1.0.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.14, )"
         }
       },

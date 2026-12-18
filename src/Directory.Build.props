@@ -14,11 +14,13 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
     <!--
-      Même graphe de dépendances pour le build et pour la publication Windows (win-x64, fichier unique),
-      sans quoi un seul fichier de verrouillage ne peut pas convenir aux deux : la cible win-x64 y figure
-      toujours, et l'analyseur « fichier unique » (paquet Microsoft.NET.ILLink.Tasks) est actif partout.
+      Même graphe de dépendances pour le build et pour les publications Windows (win-x64) et macOS (osx-arm64, D34),
+      sans quoi un seul fichier de verrouillage ne peut pas convenir à tous : les deux cibles y figurent toujours,
+      et l'analyseur « fichier unique » (paquet Microsoft.NET.ILLink.Tasks) est actif partout. Ajouter une cible
+      de publication ici, puis régénérer les fichiers (dotnet restore, option force-evaluate) : en CI (mode verrouillé),
+      une cible absente du fichier fait échouer la restauration (NU1004).
     -->
-    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
     <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
   </PropertyGroup>
 </Project>

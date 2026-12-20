@@ -2,8 +2,6 @@ import { Component, DestroyRef, ElementRef, computed, inject, input, signal } fr
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { HealthBucket } from '../health.models';
 
-/** Couleur de la série, validée (luminosité, saturation, contraste ≥ 3:1) sur la surface de verre sombre. */
-const SERIES = '#0f9fc0';
 const HEIGHT = 220;
 const MARGIN = { top: 16, right: 64, bottom: 28, left: 52 };
 
@@ -14,9 +12,8 @@ interface Point {
 }
 
 /**
- * Durée médiane des cycles par tranche : une seule série (pas de légende, le titre la nomme),
- * trait de 2 px, voile à 10 %, valeur directe en bout de courbe, repère vertical + infobulle
- * au survol et au clavier (flèches gauche / droite).
+ * Durée médiane des cycles par tranche, en couleur de série (--series). Le titre du panneau nomme la courbe ;
+ * la dernière valeur est écrite en bout de courbe ; repère vertical et infobulle au survol et au clavier (flèches).
  */
 @Component({
   selector: 'app-duration-chart',
@@ -37,21 +34,21 @@ interface Point {
         <text class="axis" [attr.x]="tick.x" [attr.y]="height - 8" text-anchor="middle">{{ tick.label }}</text>
       }
 
-      <path class="area" [attr.d]="areaPath()" [attr.fill]="series" />
-      <path class="line" [attr.d]="linePath()" [attr.stroke]="series" />
+      <path class="area" [attr.d]="areaPath()" />
+      <path class="line" [attr.d]="linePath()" />
       @for (point of isolated(); track point.x) {
-        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="4" [attr.fill]="series" />
+        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="4" />
       }
 
       @if (last(); as end) {
-        <circle class="marker" [attr.cx]="end.x" [attr.cy]="end.y" r="4" [attr.fill]="series" />
+        <circle class="marker" [attr.cx]="end.x" [attr.cy]="end.y" r="4" />
         <text class="end-label" [attr.x]="end.x + 10" [attr.y]="end.y" dominant-baseline="middle">{{ formatMs(end.bucket.medianMs!) }}</text>
       }
 
       @if (activePoint(); as point) {
         <line class="crosshair" [attr.x1]="point.x" [attr.x2]="point.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom" />
         @if (point.y !== null) {
-          <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="5" [attr.fill]="series" />
+          <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="5" />
         }
       }
 
@@ -70,7 +67,7 @@ interface Point {
       <div class="tooltip glass" [style.left.px]="tooltipLeft(point.x)" [style.top.px]="margin.top">
         <div class="value">{{ point.bucket.medianMs === null ? '—' : formatMs(point.bucket.medianMs) }}</div>
         <div class="label">
-          <span class="key" [style.background]="series"></span>{{ i18n.time(point.bucket.startUtc, multiDay()) }}
+          <span class="key"></span>{{ i18n.time(point.bucket.startUtc, multiDay()) }}
         </div>
         <div class="label">{{ i18n.number(point.bucket.runs) }} {{ i18n.t('health.runs') }}</div>
         @if (point.bucket.maxMs !== null) {
@@ -84,7 +81,7 @@ interface Point {
       position: relative;
       display: block;
       outline: none;
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
     }
 
     :host(:focus-visible) {
@@ -97,41 +94,44 @@ interface Point {
     }
 
     .grid {
-      stroke: rgba(255, 255, 255, 0.07);
+      stroke: var(--divider);
       stroke-width: 1;
     }
 
     .axis {
-      font-size: 11px;
+      font-size: var(--fs-xs);
       fill: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
 
     .area {
+      fill: var(--series);
       opacity: 0.1;
     }
 
     .line {
       fill: none;
+      stroke: var(--series);
       stroke-width: 2;
       stroke-linejoin: round;
       stroke-linecap: round;
     }
 
-    /* Anneau de 2 px couleur surface : le point reste lisible sur la courbe. */
+    /* Anneau couleur surface : le point reste lisible sur la courbe. */
     .marker {
-      stroke: #12152a;
+      fill: var(--series);
+      stroke: var(--surface-solid);
       stroke-width: 2;
     }
 
     .end-label {
-      font-size: 12px;
+      font-size: var(--fs-sm);
       font-weight: 600;
       fill: var(--text);
     }
 
     .crosshair {
-      stroke: rgba(255, 255, 255, 0.35);
+      stroke: var(--text-faint);
       stroke-width: 1;
     }
 
@@ -145,15 +145,15 @@ interface Point {
       pointer-events: none;
       min-width: 130px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(10, 13, 31, 0.85);
-      font-size: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
+      font-size: var(--fs-sm);
       z-index: 2;
     }
 
     .value {
-      font-size: 16px;
-      font-weight: 650;
+      font-size: var(--fs-lg);
+      font-weight: 600;
       color: var(--text);
     }
 
@@ -164,11 +164,11 @@ interface Point {
       color: var(--text-muted);
     }
 
-    /* Clé de série en trait court, pas en pavé. */
     .key {
       width: 12px;
       height: 2px;
       border-radius: 1px;
+      background: var(--series);
     }
   `,
 })
@@ -178,7 +178,6 @@ export class DurationChart {
 
   readonly buckets = input.required<HealthBucket[]>();
 
-  protected readonly series = SERIES;
   protected readonly height = HEIGHT;
   protected readonly margin = MARGIN;
   protected readonly width = signal(640);
@@ -220,7 +219,8 @@ export class DurationChart {
   protected readonly xTicks = computed(() => {
     const points = this.points();
     if (points.length === 0) return [];
-    const count = Math.min(6, points.length);
+    // Une graduation tous les ~72 px au moins : les heures ne se chevauchent pas sur un écran étroit.
+    const count = Math.min(6, points.length, Math.max(2, Math.floor(this.plotWidth() / 72)));
     return Array.from({ length: count }, (_, i) => {
       const point = points[Math.round((i * (points.length - 1)) / Math.max(1, count - 1))];
       return { x: point.x, label: this.i18n.time(point.bucket.startUtc, this.multiDay()) };

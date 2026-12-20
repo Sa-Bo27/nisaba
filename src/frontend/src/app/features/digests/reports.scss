@@ -21,14 +21,16 @@
     margin: 0;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--surface-sunken);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: var(--fs-md);
     color: var(--cyan);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   &.warning h2 {
-    color: var(--amber);
+    color: var(--warn);
   }
 }
 
@@ -47,17 +49,17 @@
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border);
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--surface-inset);
   color: var(--text);
   text-decoration: none;
 
   &:hover {
-    border-color: rgba(56, 225, 255, 0.45);
+    border-color: var(--accent-border);
   }
 }
 
 .subject {
-  font-weight: 550;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -65,7 +67,7 @@
 
 .meta {
   grid-column: 1;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -78,6 +80,6 @@
   align-self: center;
 }
 
-.status-Draft { --tone: var(--amber); }
-.status-Exported { --tone: var(--green); }
-.status-Failed { --tone: var(--red); }
+.status-Draft { --tone: var(--warn); }
+.status-Exported { --tone: var(--ok); }
+.status-Failed { --tone: var(--danger); }

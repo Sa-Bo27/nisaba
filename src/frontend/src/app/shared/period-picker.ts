@@ -15,7 +15,7 @@ export const PERIODS: readonly PeriodOption[] = [
   { hours: null, label: 'periods.all' },
 ];
 
-/** Préréglages de période en contrôle segmenté (le filtre que tout le monde cherche en premier). */
+/** Préréglages de période en contrôle segmenté (styles globaux : .segmented). */
 @Component({
   selector: 'app-period-picker',
   imports: [TranslatePipe],
@@ -33,36 +33,6 @@ export const PERIODS: readonly PeriodOption[] = [
         </button>
       }
     </div>
-  `,
-  styles: `
-    .segmented {
-      display: inline-flex;
-      padding: 4px;
-      gap: 2px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--glass-border);
-    }
-
-    button {
-      padding: 6px 12px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      border-radius: 9px;
-
-      &:hover {
-        box-shadow: none;
-        color: var(--text);
-      }
-
-      &.selected {
-        color: var(--text);
-        background: linear-gradient(135deg, rgba(56, 225, 255, 0.28), rgba(160, 124, 255, 0.22));
-        box-shadow: inset 0 0 0 1px rgba(56, 225, 255, 0.4);
-      }
-    }
   `,
 })
 export class PeriodPicker {

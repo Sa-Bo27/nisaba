@@ -6,15 +6,16 @@ import { AlertsApi } from './alerts.api';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { AlertQuery, AlertRecord, AlertSeverity, RuleCode, RuleSet } from './alert.models';
 import { AlertList } from './alert-list';
+import { StatusIcon } from '../../shared/status-icon';
 
 const RULES: RuleCode[] = ['protectedBranchCommit', 'sensitiveFile', 'highRiskChange', 'mergeConflict', 'collectionFailing'];
 const SEVERITIES: AlertSeverity[] = ['Critical', 'Warning', 'Info'];
 
 @Component({
   selector: 'app-alerts',
-  imports: [FormsModule, TranslatePipe, AlertList],
+  imports: [FormsModule, TranslatePipe, AlertList, StatusIcon],
   templateUrl: './alerts.html',
-  styleUrls: ['../../shared/page.scss', './alerts.scss'],
+  styleUrl: './alerts.scss',
 })
 export class Alerts {
   private readonly alertsApi = inject(AlertsApi);

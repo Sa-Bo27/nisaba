@@ -45,7 +45,7 @@ import { SessionService, SessionState } from '../core/session/session.service';
 
     h1 {
       margin: 10px 0 12px;
-      font-size: 24px;
+      font-size: var(--fs-xl);
       font-weight: 600;
     }
 
@@ -57,7 +57,7 @@ import { SessionService, SessionState } from '../core/session/session.service';
       display: inline-block;
       padding: 10px 16px;
       color: var(--cyan);
-      border: 1px solid rgba(56, 225, 255, 0.3);
+      border: 1px solid var(--accent-border);
     }
 
     .orb {
@@ -66,13 +66,13 @@ import { SessionService, SessionState } from '../core/session/session.service';
       height: 64px;
       margin: 0 auto 20px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff8, var(--orb) 45%, transparent 72%);
+      background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 55%, transparent), var(--orb) 45%, transparent 72%);
       box-shadow: 0 0 40px var(--orb);
       animation: breathe 3s ease-in-out infinite;
     }
 
     .orb-locked { --orb: var(--violet); }
-    .orb-offline { --orb: var(--red); }
+    .orb-offline { --orb: var(--danger); }
 
     @keyframes breathe {
       50% {

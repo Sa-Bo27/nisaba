@@ -47,23 +47,25 @@ import { RecipientSuggestion, isValidEmail, splitAddresses } from './digest.mode
       </div>
     }
   `,
-  styleUrls: ['../../shared/page.scss'],
   styles: `
     :host { display: grid; gap: 12px; }
     .row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; }
-    .label { color: var(--text-muted); font-size: 13px; }
+    .label { color: var(--text-muted); font-size: var(--fs-md); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; cursor: text; min-height: 44px; padding: 6px 10px; }
     .chip {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 12px; border-radius: 999px; font-size: 13px;
-      background: rgba(56, 225, 255, 0.14); border: 1px solid rgba(56, 225, 255, 0.35);
-      &.invalid { background: rgba(255, 107, 129, 0.16); border-color: rgba(255, 107, 129, 0.5); }
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 12px; border-radius: var(--radius-pill); font-size: var(--fs-md);
+      background: color-mix(in srgb, var(--cyan) 14%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+      &.invalid {
+        background: color-mix(in srgb, var(--danger) 16%, transparent);
+        border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+      }
     }
-    .remove, .forget { padding: 0 6px; border: none; background: transparent; color: var(--text-muted); line-height: 1.4; &:hover { color: var(--text); box-shadow: none; } }
+    .remove, .forget { padding: 0 6px; border: none; background: transparent; color: var(--text-muted); line-height: 1.4; &:hover:not(:disabled) { color: var(--text); box-shadow: none; } }
     input { flex: 1 1 160px; min-width: 120px; border: none; background: transparent; color: var(--text); font: inherit; outline: none; }
-    .error { margin: 0; color: var(--red); font-size: 13px; }
-    .suggestions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
-    .suggestion { display: inline-flex; align-items: center; border: 1px solid var(--glass-border); border-radius: 999px; }
-    .add { border: none; background: transparent; padding: 4px 6px 4px 12px; font-size: 13px; &:hover { box-shadow: none; color: var(--cyan); } }
+    .error { margin: 0; color: var(--danger); font-size: var(--fs-md); }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--fs-md); }
+    .suggestion { display: inline-flex; align-items: center; border: 1px solid var(--glass-border); border-radius: var(--radius-pill); }
+    .add { border: none; background: transparent; padding: 4px 6px 4px 12px; font-size: var(--fs-md); &:hover:not(:disabled) { box-shadow: none; color: var(--cyan); } }
   `,
 })
 export class RecipientInput {

@@ -108,21 +108,21 @@ const COLLAPSED_FILES = 12;
     }
 
     .totals {
-      font-size: 12.5px;
+      font-size: var(--fs-md);
     }
 
     .meter {
       position: relative;
       height: 8px;
       margin: 12px 0 4px;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--risk) 16%, rgba(255, 255, 255, 0.05));
+      border-radius: var(--radius-xs);
+      background: color-mix(in srgb, var(--risk) 16%, var(--track));
     }
 
     .fill {
       display: block;
       height: 100%;
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       background: var(--risk);
       box-shadow: 0 0 10px color-mix(in srgb, var(--risk) 60%, transparent);
     }
@@ -132,25 +132,25 @@ const COLLAPSED_FILES = 12;
       top: -3px;
       bottom: -3px;
       width: 1px;
-      background: rgba(255, 255, 255, 0.45);
+      background: var(--text-muted);
     }
 
     .legend {
-      font-size: 11.5px;
+      font-size: var(--fs-sm);
     }
 
     h3 {
       margin: 16px 0 8px;
-      font-size: 11px;
+      font-size: var(--fs-xs);
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: var(--tracking-caps);
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
     .none {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--fs-md);
     }
 
     .factors {
@@ -160,7 +160,7 @@ const COLLAPSED_FILES = 12;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 13px;
+      font-size: var(--fs-md);
 
       li {
         display: flex;
@@ -188,7 +188,7 @@ const COLLAPSED_FILES = 12;
         gap: 10px;
         align-items: center;
         padding: 3px 0;
-        font-size: 12.5px;
+        font-size: var(--fs-md);
       }
     }
 
@@ -201,29 +201,29 @@ const COLLAPSED_FILES = 12;
     .bar {
       height: 6px;
       border-radius: 3px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--track);
 
       span {
         display: block;
         height: 100%;
         border-radius: 3px;
-        background: #0f9fc0;
+        background: var(--series);
       }
     }
 
     .lines {
-      font-size: 11.5px;
+      font-size: var(--fs-sm);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
     }
 
     td {
       padding: 5px 6px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-top: 1px solid var(--divider);
       vertical-align: middle;
     }
 
@@ -242,10 +242,10 @@ const COLLAPSED_FILES = 12;
     .cat {
       margin-left: 4px;
       padding: 0 7px;
-      border-radius: 999px;
-      font-size: 11px;
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-xs);
       color: var(--violet);
-      border: 1px solid rgba(160, 124, 255, 0.4);
+      border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent);
     }
 
     .num {
@@ -255,17 +255,17 @@ const COLLAPSED_FILES = 12;
     }
 
     .add {
-      color: var(--green);
+      color: var(--ok);
     }
 
     .del {
-      color: var(--red);
+      color: var(--danger);
     }
 
     .more {
       margin-top: 8px;
       padding: 4px 10px;
-      font-size: 12px;
+      font-size: var(--fs-sm);
       background: transparent;
     }
   `,

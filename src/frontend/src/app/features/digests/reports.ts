@@ -12,7 +12,7 @@ import { DigestsApi } from './digests.api';
   selector: 'app-reports',
   imports: [TranslatePipe, RouterLink, DigestNew],
   templateUrl: './reports.html',
-  styleUrls: ['../../shared/page.scss', './reports.scss'],
+  styleUrl: './reports.scss',
 })
 export class Reports {
   private readonly api = inject(DigestsApi);

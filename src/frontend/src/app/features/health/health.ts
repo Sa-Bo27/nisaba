@@ -10,14 +10,15 @@ import { StatusBar } from './charts/status-bar';
 import { PERIODS, PeriodPicker } from '../../shared/period-picker';
 import { ReliabilityPanel } from './reliability-panel';
 import { StoragePanel } from './storage-panel';
+import { StatusIcon } from '../../shared/status-icon';
 
 const REFRESH_MS = 60_000;
 
 @Component({
   selector: 'app-health',
-  imports: [TranslatePipe, PeriodPicker, DurationChart, StatusBar, AvailabilityStrip, ReliabilityPanel, StoragePanel],
+  imports: [TranslatePipe, PeriodPicker, DurationChart, StatusBar, AvailabilityStrip, ReliabilityPanel, StoragePanel, StatusIcon],
   templateUrl: './health.html',
-  styleUrls: ['../../shared/page.scss', './health.scss'],
+  styleUrl: './health.scss',
 })
 export class Health {
   private readonly healthApi = inject(HealthApi);

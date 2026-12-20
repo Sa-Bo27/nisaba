@@ -1,11 +1,12 @@
 import { I18nService } from '../../core/i18n/i18n.service';
 import { RiskFactor, RiskLevel } from './risk.models';
+import { StatusGlyph } from '../../shared/status-icon';
 
-/** Niveaux de risque en palette de statuts réservée, toujours avec icône et libellé. */
-export const RISK_STYLE: Record<RiskLevel, { color: string; icon: string }> = {
-  Low: { color: '#0ca30c', icon: '✓' },
-  Medium: { color: '#fab219', icon: '!' },
-  High: { color: '#d03b3b', icon: '▲' },
+/** Niveaux de risque dans les couleurs de statut du thème, toujours avec symbole et libellé. */
+export const RISK_STYLE: Record<RiskLevel, { color: string; icon: StatusGlyph }> = {
+  Low: { color: 'var(--ok)', icon: 'check' },
+  Medium: { color: 'var(--warn)', icon: 'alert' },
+  High: { color: 'var(--danger)', icon: 'up' },
 };
 
 /** Libellé d'une catégorie ; une catégorie ajoutée dans config.json garde son nom. */

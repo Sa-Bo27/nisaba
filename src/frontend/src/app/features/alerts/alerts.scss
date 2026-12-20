@@ -1,32 +1,3 @@
-.segmented {
-  display: inline-flex;
-  padding: 4px;
-  gap: 2px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--glass-border);
-
-  button {
-    padding: 6px 14px;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13px;
-    border-radius: 9px;
-
-    &:hover {
-      box-shadow: none;
-      color: var(--text);
-    }
-
-    &.selected {
-      color: var(--text);
-      background: linear-gradient(135deg, rgba(56, 225, 255, 0.28), rgba(160, 124, 255, 0.22));
-      box-shadow: inset 0 0 0 1px rgba(56, 225, 255, 0.4);
-    }
-  }
-}
-
 .ack-all {
   margin-left: auto;
 }
@@ -36,31 +7,6 @@
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
-}
-
-.refreshing {
-  opacity: 0.6;
-}
-
-.all-clear {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-}
-
-.check {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--green);
-  background: rgba(79, 242, 169, 0.12);
-  box-shadow: 0 0 12px rgba(79, 242, 169, 0.35);
 }
 
 .rules {
@@ -77,12 +23,12 @@
     justify-content: space-between;
     gap: 10px;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: var(--fs-base);
   }
 
   dd {
     margin: 4px 0 0;
-    font-size: 12.5px;
+    font-size: var(--fs-md);
     color: var(--text-muted);
     line-height: 1.6;
   }
@@ -96,13 +42,13 @@
   }
 
   code {
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
   }
 }
 
 .rule {
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--divider);
 
   &:first-child {
     padding-top: 0;
@@ -113,21 +59,21 @@
 .state {
   flex: none;
   padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
   border: 1px solid var(--glass-border);
 
   &.on {
-    color: var(--green);
-    border-color: rgba(79, 242, 169, 0.4);
-    background: rgba(79, 242, 169, 0.08);
+    color: var(--ok);
+    border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+    background: color-mix(in srgb, var(--ok) 8%, transparent);
   }
 }
 
 @media (max-width: 1100px) {
   .columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

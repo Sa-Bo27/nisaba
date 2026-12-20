@@ -10,6 +10,7 @@ import { EventRecord } from '../events/event.models';
 import { FileChangeKind, RepositoryDetail } from './repository.models';
 import { EventTimeline } from '../events/event-timeline';
 import { RiskPanel } from '../risk/risk-panel';
+import { StatusIcon } from '../../shared/status-icon';
 
 const KIND_TONES: Record<FileChangeKind, string> = {
   Modified: 'tone-modified',
@@ -22,9 +23,9 @@ const KIND_TONES: Record<FileChangeKind, string> = {
 
 @Component({
   selector: 'app-repository-detail',
-  imports: [RouterLink, TranslatePipe, EventTimeline, RiskPanel],
+  imports: [RouterLink, TranslatePipe, EventTimeline, RiskPanel, StatusIcon],
   templateUrl: './repository-detail.html',
-  styleUrls: ['../../shared/page.scss', './repository-detail.scss'],
+  styleUrl: './repository-detail.scss',
 })
 export class RepositoryDetailPage {
   private readonly eventsApi = inject(EventsApi);

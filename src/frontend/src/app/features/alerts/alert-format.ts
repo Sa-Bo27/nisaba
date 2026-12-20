@@ -2,9 +2,10 @@ import { shortSha } from '../events/event-format';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { factorCodesText } from '../risk/risk-format';
 import { AlertRecord, AlertSeverity } from './alert.models';
+import { StatusGlyph } from '../../shared/status-icon';
 
-/** Palette de statuts réservée (jamais une couleur de série), toujours accompagnée d'une icône et d'un libellé. */
-export const SEVERITY_ICONS: Record<AlertSeverity, string> = { Critical: '✕', Warning: '!', Info: 'i' };
+/** Symbole de chaque gravité : la couleur (--danger / --warn / --neutral) n'est jamais seule, le libellé suit toujours. */
+export const SEVERITY_ICONS: Record<AlertSeverity, StatusGlyph> = { Critical: 'cross', Warning: 'alert', Info: 'info' };
 
 export function alertTitle(alert: AlertRecord, i18n: I18nService): string {
   return i18n.t(`rule.${alert.rule}.title`);

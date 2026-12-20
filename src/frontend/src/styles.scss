@@ -1,15 +1,22 @@
 // Thème « verre » : fond sombre profond, halos néon flous, panneaux translucides.
 // Aucune police téléchargée (CSP font-src 'self', fonctionnement hors ligne) : polices système.
+// Toutes les valeurs (couleurs, tailles, rayons) sont définies ici : les composants n'utilisent que ces variables.
+
+@use './app/shared/page';
 
 :root {
   color-scheme: dark;
 
+  // Fonds et texte. Contrastes mesurés sur un panneau, y compris devant le halo le plus clair :
+  // texte ≥ 9:1, atténué ≥ 4,8:1, discret ≥ 4:1 (≥ 5,5:1 hors halo).
   --bg-0: #04050d;
   --bg-1: #0a0d1f;
+  --surface-solid: #0f1228;
   --text: #e8ebf7;
-  --text-muted: #8e96b8;
-  --text-faint: #5d6488;
+  --text-muted: #a0a8c8;
+  --text-faint: #8a92b4;
 
+  // Palette néon : la seule palette de l'interface.
   --cyan: #38e1ff;
   --violet: #a07cff;
   --magenta: #ff5fd2;
@@ -18,17 +25,68 @@
   --red: #ff6b81;
   --slate: #9aa3c7;
 
+  // Rôles. Les statuts (bon / attention / critique / neutre) s'affichent toujours avec une icône et un libellé.
+  --ok: var(--green);
+  --warn: var(--amber);
+  --danger: var(--red);
+  --neutral: var(--slate);
+  --series: var(--cyan);
+  --on-status: var(--bg-0); // symbole sombre sur pastille néon : contraste ≥ 7:1
+
+  // Accent (cyan) en transparences.
+  --accent-soft: color-mix(in srgb, var(--cyan) 10%, transparent);
+  --accent-border: color-mix(in srgb, var(--cyan) 40%, transparent);
+  --accent-strong: color-mix(in srgb, var(--cyan) 55%, transparent);
+  --accent-gradient: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cyan) 28%, transparent),
+    color-mix(in srgb, var(--violet) 22%, transparent)
+  );
+  --accent-gradient-strong: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cyan) 35%, transparent),
+    color-mix(in srgb, var(--violet) 30%, transparent)
+  );
+
+  // Surfaces et traits.
+  --surface-sunken: rgba(0, 0, 0, 0.25);
+  --surface-inset: rgba(0, 0, 0, 0.15);
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --divider: rgba(255, 255, 255, 0.06);
+  --track: rgba(255, 255, 255, 0.06);
+
   --glass-bg: rgba(255, 255, 255, 0.065);
+  --glass-tint: rgba(6, 8, 20, 0.45); // assombrit ce que le verre laisse voir : le texte reste lisible devant les halos
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-highlight: rgba(255, 255, 255, 0.22);
-  --glass-blur: 26px;
-  --radius: 20px;
+  --glass-blur: 18px;
+
+  // Rayons.
+  --radius-xs: 4px;
+  --radius-md: 8px;
   --radius-sm: 12px;
+  --radius: 20px;
+  --radius-pill: 999px;
 
-  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  // Typographie : sept tailles, quatre graisses (400, 500, 600, 700).
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 24px;
+  --fs-2xl: 34px;
+  --tracking-caps: 0.1em;
 
+  // Aperçu d'e-mail : papier clair, comme dans un client mail.
+  --paper: #ffffffeb;
+  --paper-text: #1f2933;
+  --paper-muted: #52606d;
+
+  --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.35);
   --glow-cyan: 0 0 24px rgba(56, 225, 255, 0.35);
   --glow-violet: 0 0 24px rgba(160, 124, 255, 0.35);
 }
@@ -49,26 +107,26 @@ body {
   background: var(--bg-0);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 // Halos de couleur derrière le verre : c'est eux que le flou des panneaux fait apparaître.
+// Fixes (pas d'animation) : un fond qui bouge obligerait à recalculer le flou de chaque panneau en continu.
 body::before {
   content: '';
   position: fixed;
   inset: -8vmax;
   z-index: -2;
   background:
-    radial-gradient(30vmax 30vmax at 26% 24%, rgba(56, 225, 255, 0.4), transparent 62%),
-    radial-gradient(34vmax 34vmax at 78% 20%, rgba(160, 124, 255, 0.46), transparent 64%),
-    radial-gradient(30vmax 30vmax at 66% 82%, rgba(255, 95, 210, 0.3), transparent 62%),
-    radial-gradient(24vmax 24vmax at 22% 80%, rgba(79, 242, 169, 0.2), transparent 62%),
+    radial-gradient(30vmax 30vmax at 26% 24%, rgba(56, 225, 255, 0.32), transparent 62%),
+    radial-gradient(34vmax 34vmax at 78% 20%, rgba(160, 124, 255, 0.37), transparent 64%),
+    radial-gradient(30vmax 30vmax at 66% 82%, rgba(255, 95, 210, 0.24), transparent 62%),
+    radial-gradient(24vmax 24vmax at 22% 80%, rgba(79, 242, 169, 0.16), transparent 62%),
     linear-gradient(160deg, var(--bg-1), var(--bg-0) 60%);
   filter: saturate(120%);
-  animation: drift 40s ease-in-out infinite alternate;
 }
 
 // Grille fine, estompée vers les bords : la touche « interface de contrôle ».
@@ -85,26 +143,17 @@ body::after {
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
 }
 
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(-3vmax, 2vmax, 0) rotate(6deg);
-  }
-}
-
 // Panneau de verre réutilisable.
 .glass {
   position: relative;
-  background: var(--glass-bg);
+  background: linear-gradient(var(--glass-bg), var(--glass-bg)), var(--glass-tint);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
-    0 18px 50px rgba(0, 0, 0, 0.35);
+    var(--shadow-panel);
 }
 
 // Liseré lumineux en haut du panneau.
@@ -114,7 +163,13 @@ body::after {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(56, 225, 255, 0.45), transparent 35%, transparent 65%, rgba(160, 124, 255, 0.45));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--cyan) 45%, transparent),
+    transparent 35%,
+    transparent 65%,
+    color-mix(in srgb, var(--violet) 45%, transparent)
+  );
   mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -133,9 +188,9 @@ body::after {
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -149,7 +204,7 @@ body::after {
 .tone-neutral { --tone: var(--slate); }
 .tone-conflict { --tone: var(--magenta); }
 .tone-clean { --tone: var(--green); }
-.tone-failure { --tone: var(--red); }
+.tone-failure { --tone: var(--danger); }
 .tone-baseline { --tone: var(--cyan); }
 
 .badge {
@@ -157,8 +212,8 @@ body::after {
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
   font-weight: 500;
   white-space: nowrap;
   color: var(--tone, var(--text));
@@ -172,9 +227,9 @@ body::after {
   height: 6px;
   border-radius: 50%;
   background: var(--tone, var(--text));
-  box-shadow: 0 0 8px var(--tone, var(--text));
 }
 
+// Boutons : une base et quatre variantes (primary, ghost, link, danger).
 button,
 .button {
   font: inherit;
@@ -184,13 +239,57 @@ button,
   border-radius: var(--radius-sm);
   padding: 8px 16px;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
 
-button:hover,
+button:hover:not(:disabled),
 .button:hover {
-  border-color: rgba(56, 225, 255, 0.5);
+  border-color: var(--accent-strong);
   box-shadow: var(--glow-cyan);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  font-weight: 500;
+  background: var(--accent-gradient-strong);
+  border-color: var(--accent-strong);
+}
+
+.ghost {
+  flex: none;
+  white-space: nowrap;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  background: transparent;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--cyan);
+  font-size: var(--fs-md);
+
+  &:hover:not(:disabled) {
+    box-shadow: none;
+    text-decoration: underline;
+  }
+}
+
+// Action destructrice : rouge dès l'affichage, pas seulement au survol.
+.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--danger) 70%, transparent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--danger) 30%, transparent);
+  }
 }
 
 :focus-visible {
@@ -206,12 +305,12 @@ code {
   font-family: var(--font-mono);
   font-size: 0.92em;
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: rgba(255, 255, 255, 0.07);
 }
 
 ::selection {
-  background: rgba(56, 225, 255, 0.3);
+  background: color-mix(in srgb, var(--cyan) 30%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

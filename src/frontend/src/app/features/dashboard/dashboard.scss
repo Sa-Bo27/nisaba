@@ -2,25 +2,6 @@
   display: block;
 }
 
-.page-header {
-  padding: 12px 4px 24px;
-
-  h1 {
-    margin: 6px 0 4px;
-    font-size: 34px;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-    background: linear-gradient(90deg, var(--text), var(--cyan) 60%, var(--violet));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
 .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -29,37 +10,46 @@
 }
 
 .kpi {
+  display: flex;
+  flex-direction: column;
   padding: 18px 20px 16px;
   overflow: hidden;
 }
 
 .kpi-value {
-  margin: 10px 0 14px;
-  font-size: 38px;
+  margin: 10px 0 12px;
+  font-size: var(--fs-2xl);
   font-weight: 600;
   letter-spacing: -0.02em;
-  text-shadow: 0 0 24px rgba(56, 225, 255, 0.25);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+// Contexte et barre alignés en bas de carte, quelle que soit la hauteur de la rangée.
+.kpi-foot {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.kpi-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 
 .kpi-bar {
-  --bar: var(--cyan);
   height: 3px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--track);
   overflow: hidden;
 
   span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, transparent, var(--bar));
-    box-shadow: 0 0 12px var(--bar);
+    background: linear-gradient(90deg, transparent, var(--series));
     transition: width 0.8s ease;
   }
-
-  &.violet { --bar: var(--violet); }
-  &.green { --bar: var(--green); }
-  &.amber { --bar: var(--amber); }
 }
 
 .grid {
@@ -75,28 +65,6 @@
   gap: 20px;
 }
 
-.panel {
-  padding: 20px 22px;
-
-  h2 {
-    margin: 0 0 16px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.see-all {
-  font-size: 12px;
-  text-decoration: none;
-}
-
 .empty {
   margin: 0;
 }
@@ -106,38 +74,6 @@
   margin-top: 12px;
 }
 
-.all-clear,
-.attention li {
-  display: flex;
-  gap: 10px;
-  margin: 0;
-  line-height: 1.45;
-}
-
-.check,
-.warn {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.check {
-  color: var(--green);
-  background: rgba(79, 242, 169, 0.12);
-  box-shadow: 0 0 12px rgba(79, 242, 169, 0.35);
-}
-
-.warn {
-  color: var(--amber);
-  background: rgba(255, 200, 87, 0.12);
-  box-shadow: 0 0 12px rgba(255, 200, 87, 0.3);
-}
-
 .attention {
   list-style: none;
   margin: 0;
@@ -145,6 +81,24 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  li {
+    display: flex;
+    gap: 10px;
+    line-height: 1.45;
+  }
+}
+
+.warn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  --glyph-size: 12px;
 }
 
 .repos {
@@ -158,7 +112,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 10px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--divider);
 
     &:first-child {
       border-top: none;
@@ -177,15 +131,18 @@
 }
 
 .repo-name {
-  font-weight: 550;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .branch {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--cyan);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sha {
@@ -195,11 +152,12 @@
 
 .pending {
   flex: none;
-  color: var(--amber);
+  color: var(--warn);
   font-weight: 600;
 
   small {
     font-family: var(--font-sans);
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--text-muted);
   }
@@ -207,8 +165,8 @@
 
 .clean {
   flex: none;
-  font-size: 12px;
-  color: var(--green);
+  font-size: var(--fs-sm);
+  color: var(--ok);
 }
 
 @media (max-width: 1200px) {
@@ -216,7 +174,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  // minmax(0, …) : une ligne d'événement non coupée ne doit pas élargir la colonne au-delà de l'écran.
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Petit écran : on garde la grille 2 × 2, en resserrant les cartes plutôt que de les empiler.
+@media (max-width: 520px) {
+  .kpis {
+    gap: 12px;
+  }
+
+  .kpi {
+    padding: 14px 16px 12px;
+  }
+
+  .kpi-value {
+    font-size: var(--fs-xl);
   }
 }

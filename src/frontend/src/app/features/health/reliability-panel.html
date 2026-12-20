@@ -1,8 +1,8 @@
 <section class="reliability">
   <div class="panel-head">
     <div>
-      <h2>{{ 'reliability.title' | t }}</h2>
-      <p class="panel-subtitle">{{ 'reliability.subtitle' | t }}</p>
+      <h2 class="section-title">{{ 'reliability.title' | t }}</h2>
+      <p class="section-subtitle">{{ 'reliability.subtitle' | t }}</p>
     </div>
     <app-period-picker [(value)]="hours" [options]="periods" />
   </div>
@@ -39,7 +39,7 @@
         <p class="empty">{{ 'reliability.noProbes' | t }}</p>
       } @else {
         <div class="table-wrap">
-          <table>
+          <table class="data-table sticky">
             <thead>
               <tr>
                 <th scope="col">{{ 'reliability.repository' | t }}</th>

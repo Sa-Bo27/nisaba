@@ -85,9 +85,9 @@ interface DayGroup {
 
     .day {
       margin: 18px 0 6px;
-      font-size: 12px;
+      font-size: var(--fs-sm);
       font-weight: 600;
-      letter-spacing: 0.12em;
+      letter-spacing: var(--tracking-caps);
       text-transform: uppercase;
       color: var(--text-muted);
 
@@ -109,7 +109,7 @@ interface DayGroup {
         top: 8px;
         bottom: 8px;
         width: 1px;
-        background: linear-gradient(var(--cyan), rgba(160, 124, 255, 0.2));
+        background: linear-gradient(var(--cyan), color-mix(in srgb, var(--violet) 20%, transparent));
         opacity: 0.4;
       }
 
@@ -130,7 +130,7 @@ interface DayGroup {
       border-radius: 50%;
       background: var(--bg-0);
       border: 2px solid var(--tone);
-      box-shadow: 0 0 10px var(--tone);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 60%, transparent);
     }
 
     .event {
@@ -146,7 +146,7 @@ interface DayGroup {
     }
 
     .repo {
-      font-weight: 550;
+      font-weight: 500;
       color: var(--text);
       text-decoration: none;
 
@@ -157,30 +157,30 @@ interface DayGroup {
 
     .when {
       margin-left: auto;
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
 
     .risk-detail {
       margin-top: 8px;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
 
       summary {
         width: fit-content;
         cursor: pointer;
-        color: var(--amber);
+        color: var(--warn);
       }
 
       app-risk-panel {
         margin-top: 8px;
         padding: 10px 12px;
-        border-radius: 10px;
-        background: rgba(0, 0, 0, 0.2);
+        border-radius: var(--radius-md);
+        background: var(--surface-sunken);
       }
     }
 
     .commits {
       margin-top: 8px;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
 
       summary {
         width: fit-content;
@@ -193,7 +193,7 @@ interface DayGroup {
         list-style: none;
         margin: 8px 0 0;
         padding: 0 0 0 12px;
-        border-left: 1px solid rgba(160, 124, 255, 0.35);
+        border-left: 1px solid color-mix(in srgb, var(--violet) 35%, transparent);
       }
 
       li {
@@ -213,21 +213,21 @@ interface DayGroup {
     }
 
     .subject {
-      font-weight: 550;
+      font-weight: 500;
     }
 
     .commit-meta {
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
 
     /* Corps du message tel qu'écrit (retours à la ligne conservés), texte échappé par Angular. */
     .body {
       margin: 6px 0 0;
       padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -237,12 +237,12 @@ interface DayGroup {
 
     .truncated {
       margin: 6px 0 0;
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
 
     .event-detail {
       margin-top: 4px;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
       color: var(--text-muted);
       overflow: hidden;
       text-overflow: ellipsis;

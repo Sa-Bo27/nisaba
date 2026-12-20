@@ -1,31 +1,45 @@
 <header class="page-header">
-  <div>
-    <div class="eyebrow">{{ 'app.tagline' | t }}</div>
-    <h1>{{ 'dashboard.title' | t }}</h1>
-    <p class="muted">{{ 'dashboard.subtitle' | t }}</p>
-  </div>
+  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
+  <h1>{{ 'dashboard.title' | t }}</h1>
+  <p>{{ 'dashboard.subtitle' | t }}</p>
 </header>
 
-<section class="kpis" aria-label="Indicateurs">
+<!-- Une barre seulement quand la valeur est une part d'un tout ; sinon une ligne de contexte. -->
+<section class="kpis" [attr.aria-label]="'dashboard.indicators' | t">
   <article class="kpi glass">
     <div class="eyebrow">{{ 'dashboard.monitored' | t }}</div>
     <div class="kpi-value">{{ loaded() ? monitoredCount() : '—' }}</div>
-    <div class="kpi-bar"><span [style.width.%]="100"></span></div>
+    <div class="kpi-foot">
+      @if (loaded()) {
+        <div class="kpi-meta">{{ 'dashboard.monitoredOf' | t: { count: repositories().length } }}</div>
+      }
+      <div class="kpi-bar"><span [style.width.%]="monitoredShare() * 100"></span></div>
+    </div>
   </article>
   <article class="kpi glass">
     <div class="eyebrow">{{ 'dashboard.events24h' | t }}</div>
     <div class="kpi-value">{{ report() ? i18n.number(report()!.eventCount) : '—' }}</div>
-    <div class="kpi-bar violet"><span [style.width.%]="report() ? 100 : 0"></span></div>
+    <div class="kpi-foot">
+      @if (report()) {
+        <div class="kpi-meta">{{ i18n.plural('dashboard.commitsIncluded', commitCount()) }}</div>
+      }
+    </div>
   </article>
   <article class="kpi glass">
     <div class="eyebrow">{{ 'dashboard.coverage' | t }}</div>
     <div class="kpi-value">{{ coverage() }}</div>
-    <div class="kpi-bar green"><span [style.width.%]="(report()?.runs?.coverage ?? 0) * 100"></span></div>
+    <div class="kpi-foot">
+      <div class="kpi-bar"><span [style.width.%]="(report()?.runs?.coverage ?? 0) * 100"></span></div>
+    </div>
   </article>
   <article class="kpi glass">
     <div class="eyebrow">{{ 'dashboard.cycleMedian' | t }}</div>
     <div class="kpi-value">{{ medianCycle() }}</div>
-    <div class="kpi-bar amber"><span [style.width.%]="report()?.runs?.medianMs ? 100 : 0"></span></div>
+    <div class="kpi-foot">
+      @if (p95Cycle(); as p95) {
+        <div class="kpi-meta">{{ 'dashboard.cycleP95' | t: { duration: p95 } }}</div>
+      }
+    </div>
   </article>
 </section>
 
@@ -56,11 +70,11 @@
       <h2>{{ 'dashboard.attention' | t }}</h2>
       @if (report(); as r) {
         @if (r.attention.length === 0) {
-          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'dashboard.allClear' | t }}</p>
+          <p class="all-clear"><span class="check"><app-status-icon glyph="check" /></span>{{ 'dashboard.allClear' | t }}</p>
         } @else {
           <ul class="attention">
             @for (item of r.attention; track $index) {
-              <li><span class="warn" aria-hidden="true">!</span>{{ attentionText(item) }}</li>
+              <li><span class="warn"><app-status-icon glyph="alert" /></span>{{ attentionText(item) }}</li>
             }
           </ul>
         }

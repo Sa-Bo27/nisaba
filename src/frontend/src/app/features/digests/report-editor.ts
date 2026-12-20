@@ -36,7 +36,7 @@ interface EditableSection {
   selector: 'app-report-editor',
   imports: [FormsModule, TranslatePipe, RouterLink, RecipientInput],
   templateUrl: './report-editor.html',
-  styleUrls: ['../../shared/page.scss', './report-editor.scss'],
+  styleUrl: './report-editor.scss',
 })
 export class ReportEditor {
   private readonly api = inject(DigestsApi);

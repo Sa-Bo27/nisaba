@@ -14,12 +14,13 @@ import { AttentionItem, HistoryReport } from '../health/health.models';
 import { RepositorySummary } from '../repositories/repository.models';
 import { AlertList } from '../alerts/alert-list';
 import { EventTimeline } from '../events/event-timeline';
+import { StatusIcon } from '../../shared/status-icon';
 
 const REFRESH_MS = 20_000;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, TranslatePipe, EventTimeline, AlertList],
+  imports: [RouterLink, TranslatePipe, EventTimeline, AlertList, StatusIcon],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -41,6 +42,14 @@ export class Dashboard {
 
   protected readonly monitoredCount = computed(() => this.repositories().filter((r) => r.isMonitored).length);
 
+  /** Part des dépôts connus encore surveillés (les autres n'ont pas été retrouvés à la dernière découverte). */
+  protected readonly monitoredShare = computed(() => {
+    const total = this.repositories().length;
+    return total === 0 ? 0 : this.monitoredCount() / total;
+  });
+
+  protected readonly commitCount = computed(() => (this.report()?.repositories ?? []).reduce((sum, r) => sum + r.commits, 0));
+
   /** Dépôts les plus récemment actifs. */
   protected readonly topRepositories = computed(() =>
     [...this.repositories()]
@@ -53,9 +62,11 @@ export class Dashboard {
     return runs ? this.i18n.percent(runs.coverage) : '—';
   });
 
-  protected readonly medianCycle = computed(() => {
-    const median = this.report()?.runs?.medianMs;
-    return median == null ? '—' : `${this.i18n.number(Math.round(median))} ms`;
+  protected readonly medianCycle = computed(() => this.formatMs(this.report()?.runs?.medianMs));
+
+  protected readonly p95Cycle = computed(() => {
+    const p95 = this.report()?.runs?.p95Ms;
+    return p95 == null ? null : this.formatMs(p95);
   });
 
   constructor() {
@@ -70,6 +81,10 @@ export class Dashboard {
       values['coverage'] = this.i18n.percent(Number(values['coverage']));
     }
     return this.i18n.t(`attention.${item.code}`, values);
+  }
+
+  private formatMs(value: number | null | undefined): string {
+    return value == null ? '—' : `${this.i18n.number(Math.round(value))} ms`;
   }
 
   private load(): void {

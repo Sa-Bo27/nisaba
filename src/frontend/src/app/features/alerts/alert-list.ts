@@ -4,16 +4,17 @@ import { AgentStatusService } from '../../core/agent/agent-status.service';
 import { SEVERITY_ICONS, alertDetail, alertTitle } from './alert-format';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { AlertRecord } from './alert.models';
+import { StatusIcon } from '../../shared/status-icon';
 
 /** Liste d'alertes : gravité (icône + libellé), règle, détail, dépôt, date, acquittement. */
 @Component({
   selector: 'app-alert-list',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, StatusIcon],
   template: `
     <ul class="alerts">
       @for (alert of alerts(); track alert.id) {
         <li [class]="'alert sev-' + alert.severity.toLowerCase()" [class.done]="alert.acknowledgedAtUtc !== null">
-          <span class="icon" aria-hidden="true">{{ icons[alert.severity] }}</span>
+          <span class="icon"><app-status-icon [glyph]="icons[alert.severity]" /></span>
           <div class="body">
             <div class="head">
               <span class="severity">{{ 'severity.' + alert.severity | t }}</span>
@@ -45,25 +46,24 @@ import { AlertRecord } from './alert.models';
       gap: 10px;
     }
 
-    /* Palette de statuts réservée : critique / attention / info. */
-    .sev-critical { --sev: #d03b3b; }
-    .sev-warning { --sev: #fab219; }
-    .sev-info { --sev: #6b7190; }
+    .sev-critical { --sev: var(--danger); }
+    .sev-warning { --sev: var(--warn); }
+    .sev-info { --sev: var(--neutral); }
 
     .alert {
       display: flex;
       align-items: flex-start;
       gap: 14px;
       padding: 12px 14px;
-      border-radius: 14px;
-      background: color-mix(in srgb, var(--sev) 8%, rgba(0, 0, 0, 0.2));
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--sev) 8%, var(--surface-sunken));
       border: 1px solid color-mix(in srgb, var(--sev) 35%, transparent);
       transition: opacity 0.2s;
 
       &.done {
         opacity: 0.55;
         border-color: var(--glass-border);
-        background: rgba(0, 0, 0, 0.15);
+        background: var(--surface-inset);
       }
     }
 
@@ -74,11 +74,14 @@ import { AlertRecord } from './alert.models';
       width: 22px;
       height: 22px;
       margin-top: 1px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
+      border-radius: var(--radius-md);
+      color: var(--on-status);
       background: var(--sev);
+      --glyph-size: 12px;
+    }
+
+    /* Seule la gravité critique rayonne. */
+    .sev-critical .icon {
       box-shadow: 0 0 12px color-mix(in srgb, var(--sev) 50%, transparent);
     }
 
@@ -95,9 +98,9 @@ import { AlertRecord } from './alert.models';
     }
 
     .severity {
-      font-size: 11px;
+      font-size: var(--fs-xs);
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: var(--tracking-caps);
       text-transform: uppercase;
       color: var(--text-muted);
     }
@@ -109,31 +112,31 @@ import { AlertRecord } from './alert.models';
     .repo {
       color: var(--cyan);
       text-decoration: none;
-      font-size: 13px;
+      font-size: var(--fs-md);
     }
 
     .when {
       margin-left: auto;
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
 
     .detail {
       margin-top: 4px;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
       color: var(--text-muted);
       overflow-wrap: anywhere;
     }
 
     .acknowledged {
       margin-top: 4px;
-      font-size: 12px;
+      font-size: var(--fs-sm);
     }
 
     .ack {
       flex: none;
       align-self: center;
       padding: 6px 12px;
-      font-size: 12.5px;
+      font-size: var(--fs-md);
     }
   `,
 })

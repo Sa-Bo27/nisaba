@@ -1,5 +1,4 @@
 <header class="page-header">
-  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
   <h1>{{ 'alerts.title' | t }}</h1>
   <p>{{ 'alerts.subtitle' | t }}</p>
 </header>
@@ -35,7 +34,7 @@
     @if (alerts(); as list) {
       @if (list.length === 0) {
         <p class="all-clear">
-          <span class="check" aria-hidden="true">✓</span>
+          <span class="check"><app-status-icon glyph="check" /></span>
           {{ (onlyOpen() && !severity() && !rule() ? 'alerts.none' : 'alerts.noneForFilters') | t }}
         </p>
       }

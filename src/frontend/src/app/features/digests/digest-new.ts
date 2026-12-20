@@ -19,8 +19,7 @@ type Preset = 7 | 14 | 30 | 'custom' | 'original';
   selector: 'app-digest-new',
   imports: [FormsModule, TranslatePipe],
   templateUrl: './digest-new.html',
-  // page.scss : styles communs des panneaux et des champs (les styles d'un composant sont isolés).
-  styleUrls: ['../../shared/page.scss', './digest-new.scss'],
+  styleUrl: './digest-new.scss',
 })
 export class DigestNew {
   private readonly api = inject(DigestsApi);

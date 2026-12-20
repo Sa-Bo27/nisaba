@@ -32,8 +32,8 @@ une analyse de risque, par exemple).
 | `src/app/features/health` | Santé et rapport : écran, graphiques |
 | `src/app/features/digests` | Rapports d'activité : nouveau rapport (aperçu, génération), relecture, destinataires, export vers le client mail |
 | `src/app/layout` | Cadre (navigation, état de l'agent, langue) et écrans d'accès |
-| `src/app/shared` | Éléments communs à plusieurs écrans (sélecteur de période, styles de page) |
-| `src/styles.scss` | Thème : tokens, fond animé, panneaux de verre, pastilles d'événements |
+| `src/app/shared` | Éléments communs à plusieurs écrans : sélecteur de période, icônes de statut (SVG), gabarit des écrans (`_page.scss`, chargé une fois par `styles.scss`) |
+| `src/styles.scss` | Thème : variables (couleurs, statuts, tailles, rayons), fond, panneaux de verre, boutons, pastilles. Les composants n'utilisent que ces variables, sans couleur ni taille en dur |
 
 La CSP de l'agent interdit tout script en ligne : l'injection du CSS critique est désactivée dans
 `angular.json`, et aucune police n'est téléchargée (polices système).

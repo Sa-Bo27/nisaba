@@ -2,8 +2,6 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { Gap } from '../health.models';
 
-const ACTIVE = '#0f9fc0';
-
 interface Slot {
   left: number;
   width: number;
@@ -14,7 +12,7 @@ interface Slot {
 @Component({
   selector: 'app-availability-strip',
   template: `
-    <div class="strip" role="img" [attr.aria-label]="ariaLabel()" [style.--active]="active">
+    <div class="strip" role="img" [attr.aria-label]="ariaLabel()">
       @for (slot of slots(); track slot.gap.fromUtc) {
         <span
           class="gap"
@@ -39,8 +37,8 @@ interface Slot {
       <span>{{ i18n.time(until(), true) }}</span>
     </div>
     <ul class="legend">
-      <li><span class="swatch" [style.background]="active"></span>{{ i18n.t('health.active') }}</li>
-      <li><span class="swatch empty"></span>{{ i18n.t('health.inactive') }}</li>
+      <li><span class="swatch active"></span>{{ i18n.t('health.active') }}</li>
+      <li><span class="swatch inactive"></span>{{ i18n.t('health.inactive') }}</li>
     </ul>
   `,
   styles: `
@@ -51,24 +49,24 @@ interface Slot {
     .strip {
       position: relative;
       height: 18px;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--active) 70%, transparent);
+      border-radius: var(--radius-xs);
+      background: color-mix(in srgb, var(--series) 70%, transparent);
     }
 
-    /* Interruption : la piste est « creusée » jusqu'à la surface, bordée de 2 px de vide. */
+    /* Interruption : la piste est « creusée » jusqu'à la surface. */
     .gap {
       position: absolute;
       top: 0;
       bottom: 0;
       min-width: 3px;
-      background: rgba(8, 10, 24, 0.92);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      background: var(--surface-solid);
+      box-shadow: 0 0 0 1px var(--divider) inset;
       outline: none;
       cursor: help;
 
       &:hover,
       &:focus-visible {
-        background: rgba(255, 255, 255, 0.12);
+        background: var(--glass-bg-strong);
       }
     }
 
@@ -78,16 +76,16 @@ interface Slot {
       transform: translateX(-50%);
       pointer-events: none;
       padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(10, 13, 31, 0.9);
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
       white-space: nowrap;
-      font-size: 12px;
+      font-size: var(--fs-sm);
       z-index: 2;
     }
 
     .value {
-      font-weight: 650;
-      font-size: 14px;
+      font-weight: 600;
+      font-size: var(--fs-base);
     }
 
     .label {
@@ -98,7 +96,7 @@ interface Slot {
       display: flex;
       justify-content: space-between;
       margin-top: 6px;
-      font-size: 11px;
+      font-size: var(--fs-xs);
       color: var(--text-muted);
     }
 
@@ -108,7 +106,7 @@ interface Slot {
       gap: 18px;
       margin: 12px 0 0;
       padding: 0;
-      font-size: 13px;
+      font-size: var(--fs-md);
       color: var(--text-muted);
 
       li {
@@ -123,9 +121,13 @@ interface Slot {
       height: 10px;
       border-radius: 3px;
 
-      &.empty {
-        background: rgba(8, 10, 24, 0.92);
-        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+      &.active {
+        background: color-mix(in srgb, var(--series) 70%, transparent);
+      }
+
+      &.inactive {
+        background: var(--surface-solid);
+        box-shadow: 0 0 0 1px var(--glass-border) inset;
       }
     }
   `,
@@ -137,7 +139,6 @@ export class AvailabilityStrip {
   readonly until = input.required<string>();
   readonly gaps = input.required<Gap[]>();
 
-  protected readonly active = ACTIVE;
   protected readonly hovered = signal<Slot | null>(null);
 
   protected readonly slots = computed<Slot[]>(() => {

@@ -14,7 +14,7 @@ type SortKey = 'activity' | 'name' | 'pending';
   selector: 'app-repositories',
   imports: [FormsModule, RouterLink, TranslatePipe, RiskBadge],
   templateUrl: './repositories.html',
-  styleUrls: ['../../shared/page.scss', './repositories.scss'],
+  styleUrl: './repositories.scss',
 })
 export class Repositories {
   private readonly repositoriesApi = inject(RepositoriesApi);

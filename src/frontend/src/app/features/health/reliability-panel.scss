@@ -1,11 +1,20 @@
+// Section à part entière de l'écran Santé : titre, période et indicateurs qui lui sont propres.
 .reliability {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  margin-top: 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--divider);
+}
+
+.section-subtitle {
+  margin: 6px 0 0;
+  color: var(--text-muted);
 }
 
 .tile.warn .tile-value {
-  color: var(--amber);
+  color: var(--warn);
 }
 
 .sparkline {
@@ -16,14 +25,14 @@
 
   path {
     fill: none;
-    stroke: var(--cyan);
+    stroke: var(--series);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
 }
 
 .small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 @media (max-width: 720px) {

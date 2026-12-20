@@ -53,9 +53,9 @@
       <h2>{{ 'repositories.status' | t }}</h2>
       <p class="panel-subtitle">{{ 'repositories.statusCount' | t: { count: d.entries.length } }}</p>
       @if (d.entries.length === 0) {
-        <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'repositories.cleanTree' | t }}</p>
+        <p class="all-clear"><span class="check"><app-status-icon glyph="check" /></span>{{ 'repositories.cleanTree' | t }}</p>
       } @else {
-        <table>
+        <table class="data-table">
           <thead>
             <tr>
               <th scope="col">{{ 'repositories.kind' | t }}</th>

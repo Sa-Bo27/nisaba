@@ -22,7 +22,7 @@ const SEARCH_DEBOUNCE_MS = 300;
   selector: 'app-events',
   imports: [FormsModule, TranslatePipe, EventTimeline, PeriodPicker],
   templateUrl: './events.html',
-  styleUrls: ['../../shared/page.scss', './events.scss'],
+  styleUrl: './events.scss',
 })
 export class Events {
   private readonly eventsApi = inject(EventsApi);

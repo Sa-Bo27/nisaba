@@ -18,7 +18,7 @@ const POLICY_ROWS: { key: keyof RetentionPolicy; label: string }[] = [
   selector: 'app-storage-panel',
   imports: [TranslatePipe],
   templateUrl: './storage-panel.html',
-  styleUrls: ['../../shared/page.scss', './health.scss'],
+  styleUrl: './health.scss',
 })
 export class StoragePanel {
   private readonly api = inject(HealthApi);

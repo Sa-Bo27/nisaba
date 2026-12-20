@@ -1,16 +1,14 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { AgentRunStatus } from '../../../core/agent/agent.models';
+import { StatusGlyph, StatusIcon } from '../../../shared/status-icon';
 
-/**
- * Palette de statuts réservée (bon / avertissement / critique) + neutre pour « annulé » :
- * jamais réutilisée pour une série, toujours accompagnée d'une icône et d'un libellé.
- */
-const STATUS_STYLE: Record<AgentRunStatus, { color: string; icon: string }> = {
-  Succeeded: { color: '#0ca30c', icon: '✓' },
-  PartialFailure: { color: '#fab219', icon: '!' },
-  Failed: { color: '#d03b3b', icon: '✕' },
-  Cancelled: { color: '#6b7190', icon: '–' },
+/** Couleurs de statut du thème (bon / attention / critique / neutre), toujours avec symbole et libellé. */
+const STATUS_STYLE: Record<AgentRunStatus, { color: string; icon: StatusGlyph }> = {
+  Succeeded: { color: 'var(--ok)', icon: 'check' },
+  PartialFailure: { color: 'var(--warn)', icon: 'alert' },
+  Failed: { color: 'var(--danger)', icon: 'cross' },
+  Cancelled: { color: 'var(--neutral)', icon: 'dash' },
 };
 
 const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cancelled'];
@@ -18,6 +16,7 @@ const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cance
 /** Répartition des statuts en barre empilée : segments séparés par 2 px de surface, légende toujours présente. */
 @Component({
   selector: 'app-status-bar',
+  imports: [StatusIcon],
   template: `
     <div class="bar" role="img" [attr.aria-label]="ariaLabel()">
       @for (segment of segments(); track segment.status) {
@@ -37,7 +36,7 @@ const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cance
     <ul class="legend">
       @for (segment of all(); track segment.status) {
         <li [class.dim]="hovered() !== null && hovered() !== segment.status">
-          <span class="icon" [style.background]="segment.color" aria-hidden="true">{{ segment.icon }}</span>
+          <span class="icon" [style.background]="segment.color"><app-status-icon [glyph]="segment.icon" /></span>
           <span class="name">{{ i18n.t('runStatus.' + segment.status) }}</span>
           <span class="count">{{ i18n.number(segment.count) }}</span>
           <span class="share">{{ total() ? i18n.percent(segment.count / total()) : '—' }}</span>
@@ -54,9 +53,9 @@ const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cance
       display: flex;
       gap: 2px;
       height: 14px;
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--track);
     }
 
     .segment {
@@ -77,7 +76,7 @@ const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cance
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px 16px;
-      font-size: 13px;
+      font-size: var(--fs-md);
 
       li {
         display: flex;
@@ -96,10 +95,8 @@ const ORDER: AgentRunStatus[] = ['Succeeded', 'PartialFailure', 'Failed', 'Cance
       place-items: center;
       width: 16px;
       height: 16px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #fff;
+      border-radius: var(--radius-xs);
+      color: var(--on-status);
     }
 
     .name {

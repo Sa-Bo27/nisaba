@@ -1,5 +1,4 @@
 <header class="page-header">
-  <div class="eyebrow">{{ 'app.tagline' | t }}</div>
   <h1>{{ 'health.title' | t }}</h1>
   <p>{{ 'health.subtitle' | t }}</p>
 </header>
@@ -38,7 +37,7 @@
 
       @if (showTable()) {
         <div class="table-wrap">
-          <table>
+          <table class="data-table sticky">
             <thead>
               <tr>
                 <th scope="col">{{ 'health.bucketStart' | t }}</th>
@@ -85,7 +84,7 @@
           {{ 'health.gapsCount' | t: { count: i18n.number(tl.totalGaps), total: i18n.duration(inactiveTotal()) } }}
         </p>
         @if (longestGaps().length === 0) {
-          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'health.noGaps' | t }}</p>
+          <p class="all-clear"><span class="check"><app-status-icon glyph="check" /></span>{{ 'health.noGaps' | t }}</p>
         }
         <ul class="list">
           @for (gap of longestGaps(); track gap.fromUtc) {
@@ -100,7 +99,7 @@
       <section class="panel glass">
         <h2>{{ 'health.failuresTitle' | t }}</h2>
         @if ((report()?.failures?.length ?? 0) === 0) {
-          <p class="all-clear"><span class="check" aria-hidden="true">✓</span>{{ 'health.noFailures' | t }}</p>
+          <p class="all-clear"><span class="check"><app-status-icon glyph="check" /></span>{{ 'health.noFailures' | t }}</p>
         }
         <ul class="list">
           @for (failure of report()?.failures ?? []; track $index) {

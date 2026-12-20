@@ -21,7 +21,7 @@ const PERIODS: readonly PeriodOption[] = [
   selector: 'app-reliability-panel',
   imports: [TranslatePipe, PeriodPicker],
   templateUrl: './reliability-panel.html',
-  styleUrls: ['../../shared/page.scss', './health.scss', './reliability-panel.scss'],
+  styleUrls: ['./health.scss', './reliability-panel.scss'],
 })
 export class ReliabilityPanel {
   private readonly api = inject(HealthApi);

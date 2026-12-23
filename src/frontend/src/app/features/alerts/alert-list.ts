@@ -82,7 +82,7 @@ import { StatusIcon } from '../../shared/status-icon';
 
     /* Seule la gravité critique rayonne. */
     .sev-critical .icon {
-      box-shadow: 0 0 12px color-mix(in srgb, var(--sev) 50%, transparent);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--sev) 30%, transparent);
     }
 
     .body {

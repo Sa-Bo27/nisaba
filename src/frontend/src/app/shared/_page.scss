@@ -9,7 +9,7 @@
     font-size: var(--fs-2xl);
     font-weight: 600;
     letter-spacing: -0.02em;
-    background: linear-gradient(90deg, var(--text), var(--cyan) 60%, var(--violet));
+    background: linear-gradient(90deg, var(--text), color-mix(in srgb, var(--cyan) 55%, var(--text)) 88%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

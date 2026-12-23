@@ -66,8 +66,8 @@ import { SessionService, SessionState } from '../core/session/session.service';
       height: 64px;
       margin: 0 auto 20px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 55%, transparent), var(--orb) 45%, transparent 72%);
-      box-shadow: 0 0 40px var(--orb);
+      background: radial-gradient(circle at 35% 30%, color-mix(in srgb, white 40%, transparent), var(--orb) 45%, transparent 72%);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--orb) 35%, transparent);
       animation: breathe 3s ease-in-out infinite;
     }
 

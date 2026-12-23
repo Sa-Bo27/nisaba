@@ -124,7 +124,7 @@ const COLLAPSED_FILES = 12;
       height: 100%;
       border-radius: var(--radius-xs);
       background: var(--risk);
-      box-shadow: 0 0 10px color-mix(in srgb, var(--risk) 60%, transparent);
+      box-shadow: 0 0 6px color-mix(in srgb, var(--risk) 30%, transparent);
     }
 
     .tick {

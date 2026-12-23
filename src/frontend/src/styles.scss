@@ -34,18 +34,18 @@
   --on-status: var(--bg-0); // symbole sombre sur pastille néon : contraste ≥ 7:1
 
   // Accent (cyan) en transparences.
-  --accent-soft: color-mix(in srgb, var(--cyan) 10%, transparent);
-  --accent-border: color-mix(in srgb, var(--cyan) 40%, transparent);
-  --accent-strong: color-mix(in srgb, var(--cyan) 55%, transparent);
+  --accent-soft: color-mix(in srgb, var(--cyan) 7%, transparent);
+  --accent-border: color-mix(in srgb, var(--cyan) 28%, transparent);
+  --accent-strong: color-mix(in srgb, var(--cyan) 42%, transparent);
   --accent-gradient: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--cyan) 28%, transparent),
-    color-mix(in srgb, var(--violet) 22%, transparent)
+    color-mix(in srgb, var(--cyan) 16%, transparent),
+    color-mix(in srgb, var(--violet) 7%, transparent)
   );
   --accent-gradient-strong: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--cyan) 35%, transparent),
-    color-mix(in srgb, var(--violet) 30%, transparent)
+    color-mix(in srgb, var(--cyan) 23%, transparent),
+    color-mix(in srgb, var(--violet) 11%, transparent)
   );
 
   // Surfaces et traits.
@@ -55,12 +55,12 @@
   --divider: rgba(255, 255, 255, 0.06);
   --track: rgba(255, 255, 255, 0.06);
 
-  --glass-bg: rgba(255, 255, 255, 0.065);
-  --glass-tint: rgba(6, 8, 20, 0.45); // assombrit ce que le verre laisse voir : le texte reste lisible devant les halos
-  --glass-bg-strong: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-highlight: rgba(255, 255, 255, 0.22);
-  --glass-blur: 18px;
+  --glass-bg: rgba(255, 255, 255, 0.055);
+  --glass-tint: rgba(6, 8, 20, 0.55); // garde le texte lisible devant les halos atténués
+  --glass-bg-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --glass-blur: 16px;
 
   // Rayons.
   --radius-xs: 4px;
@@ -87,8 +87,8 @@
   --paper-muted: #52606d;
 
   --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.35);
-  --glow-cyan: 0 0 24px rgba(56, 225, 255, 0.35);
-  --glow-violet: 0 0 24px rgba(160, 124, 255, 0.35);
+  --glow-cyan: 0 0 16px rgba(56, 225, 255, 0.16);
+  --glow-violet: 0 0 16px rgba(160, 124, 255, 0.12);
 }
 
 *,
@@ -121,12 +121,9 @@ body::before {
   inset: -8vmax;
   z-index: -2;
   background:
-    radial-gradient(30vmax 30vmax at 26% 24%, rgba(56, 225, 255, 0.32), transparent 62%),
-    radial-gradient(34vmax 34vmax at 78% 20%, rgba(160, 124, 255, 0.37), transparent 64%),
-    radial-gradient(30vmax 30vmax at 66% 82%, rgba(255, 95, 210, 0.24), transparent 62%),
-    radial-gradient(24vmax 24vmax at 22% 80%, rgba(79, 242, 169, 0.16), transparent 62%),
+    radial-gradient(34vmax 34vmax at 24% 22%, rgba(56, 225, 255, 0.14), transparent 66%),
+    radial-gradient(32vmax 32vmax at 78% 18%, rgba(160, 124, 255, 0.12), transparent 68%),
     linear-gradient(160deg, var(--bg-1), var(--bg-0) 60%);
-  filter: saturate(120%);
 }
 
 // Grille fine, estompée vers les bords : la touche « interface de contrôle ».
@@ -137,8 +134,8 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
 }
@@ -165,17 +162,17 @@ body::after {
   padding: 1px;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--cyan) 45%, transparent),
+    color-mix(in srgb, var(--cyan) 28%, transparent),
     transparent 35%,
     transparent 65%,
-    color-mix(in srgb, var(--violet) 45%, transparent)
+    color-mix(in srgb, var(--violet) 18%, transparent)
   );
   mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.32;
 }
 
 .mono {

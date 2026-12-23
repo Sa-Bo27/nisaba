@@ -109,8 +109,8 @@ interface DayGroup {
         top: 8px;
         bottom: 8px;
         width: 1px;
-        background: linear-gradient(var(--cyan), color-mix(in srgb, var(--violet) 20%, transparent));
-        opacity: 0.4;
+        background: var(--divider);
+        opacity: 1;
       }
 
       /* Enfants directs seulement : la liste des commits imbriquée garde un affichage en bloc. */
@@ -130,7 +130,7 @@ interface DayGroup {
       border-radius: 50%;
       background: var(--bg-0);
       border: 2px solid var(--tone);
-      box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 60%, transparent);
+      box-shadow: 0 0 4px color-mix(in srgb, var(--tone) 25%, transparent);
     }
 
     .event {
